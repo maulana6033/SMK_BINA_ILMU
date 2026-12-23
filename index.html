@@ -662,7 +662,7 @@ function renderAnggota(){
    <div style="margin-top:8px">
    ${unpaid.map(([x,b])=>`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi ${safe(x)}</button>`).join('')}
    <button class="btn2" onclick="adjustBill(${m.id},'${w}')">✏️ Ubah minggu ini</button>
-   <button class="btn2" type="button" data-edit-siswa="${String(m.id)}">✏️ Edit siswa</button>
+   <button class="btn2" type="button" data-edit-siswa="${String(m.id)}" onclick="editAnggota(this.dataset.editSiswa)">✏️ Edit siswa</button>
    <button class="btn2" onclick="updatePhone(${m.id})">📱 Ubah HP</button>
    <button class="btn2" onclick="nagih('${safe(m.nama)}','${safe(m.wa)}')">📲 Nagih</button>
    <button class="btn2" style="color:red" type="button" data-hapus-akun="${String(m.id)}">🗑️ Hapus</button>
@@ -871,11 +871,7 @@ document.addEventListener('click',function(event){
   markBillPaid(verifyButton.getAttribute('data-verifikasi-id'),verifyButton.getAttribute('data-verifikasi-week'));
   return;
  }
- const editButton=event.target.closest('[data-edit-siswa]');
- if(editButton){
-  event.preventDefault();event.stopPropagation();
-  editAnggota(editButton.getAttribute('data-edit-siswa'));
- }
+
 });
 document.addEventListener('change',function(event){
  if(event.target.matches('[data-login-log-id]'))perbaruiJumlahLoginDipilih();
