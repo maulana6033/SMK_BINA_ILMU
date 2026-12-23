@@ -286,7 +286,7 @@ async function api(path,method='GET',body=null,token=getToken()){
  let res=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body)});
  let raw=await res.text(),j={};
  try{j=raw?JSON.parse(raw):{}}catch(e){j={message:raw}}
- if(!res.ok)throw new Error(j.error||j.message||('Server error '+res.status));
+ if(!res.ok)throw new Error([j.error||j.message||('Server error '+res.status),j.detail].filter(Boolean).join(' — '));
  return j;
 }
 function unpackState(r){
