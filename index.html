@@ -579,11 +579,21 @@ function markBillPaid(id,w){
 }
 function adjustBill(id,w){
  if(!requireAdmin())return;
- let m=members.find(x=>String(x.id)===String(id)),b=m&&getBills(m)[w];if(!b||b.exempt)return;
- let v=prompt('Masukkan sisa tagihan untuk '+weekLabel(w)+'. Isi 0 jika sudah lunas.',String(b.remaining));
- if(v===null)return;let n=Number(v);
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m){alert('Data siswa tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ const bills=getBills(m);
+ const week=String(w||weekStart(today()));
+ const b=week===weekStart(today())?currentBill(m):bills[week];
+ if(!b){alert('Tagihan minggu tersebut tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ if(b.exempt){alert('Minggu tersebut Libur Kas, tagihan tidak dapat diubah.');return;}
+ const v=prompt('Masukkan sisa tagihan untuk '+weekLabel(week)+'. Isi 0 jika sudah lunas.',String(Number(b.remaining)||0));
+ if(v===null)return;
+ const raw=v.trim();
+ if(raw===''||!/^\\d+(?:[.,]\\d{1,2})?$/.test(raw))return alert('Nominal tidak valid. Masukkan angka 0 atau lebih.');
+ const n=Number(raw.replace(',','.'));
  if(!Number.isFinite(n)||n<0)return alert('Nominal tidak valid.');
  b.remaining=n;b.paid=n===0;b.adjustedAt=today();saveAll();render();
+ alert('Sisa tagihan '+m.nama+' untuk '+weekLabel(week)+' berhasil diperbarui menjadi '+fmt(n)+'.');
 }
 function tambahAnggota(){
  if(!requireAdmin())return;
@@ -661,7 +671,7 @@ function renderAnggota(){
    <p style="font-size:12px;margin-top:8px">Tagihan minggu ini: <b>${cur.exempt?'Rp 0 (Libur Kas)':fmt(cur.remaining)}</b><br>Minggu tertunggak: <b>${unpaid.length}</b> • Total: <b style="color:#dc2626">${fmt(total)}</b></p>
    <div style="margin-top:8px">
    ${unpaid.map(([x,b])=>`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi ${safe(x)}</button>`).join('')}
-   <button class="btn2" onclick="adjustBill(${m.id},'${w}')">✏️ Ubah minggu ini</button>
+   <button class="btn2" type="button" data-adjust-bill-id="${String(m.id)}" data-adjust-bill-week="${String(w)}">✏️ Ubah minggu ini</button>
    <button class="btn2" type="button" data-edit-siswa="${String(m.id)}" onclick="editAnggota(this.dataset.editSiswa)">✏️ Edit siswa</button>
    <button class="btn2" onclick="updatePhone(${m.id})">📱 Ubah HP</button>
    <button class="btn2" onclick="nagih('${safe(m.nama)}','${safe(m.wa)}')">📲 Nagih</button>
@@ -671,7 +681,7 @@ function renderAnggota(){
    ${Object.entries(bills).sort((a,b)=>b[0].localeCompare(a[0])).map(([x,b])=>`
    <div class="item" style="font-size:12px;display:block">
     <b>${safe(weekLabel(x))}</b> — ${b.exempt?'<span style="color:#2563eb">🏖️ LIBUR KAS: '+safe(b.holidayName||'Libur')+'</span>':b.remaining===0?'<span style="color:#16a34a">LUNAS</span>':fmt(b.remaining)}
-    ${!b.exempt?`<div><button class="btn2" onclick="adjustBill(${m.id},'${x}')">✏️ Ubah sisa minggu ini</button>${b.remaining>0?`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi lunas</button>`:''}</div>`:''}
+    ${!b.exempt?`<div><button class="btn2" type="button" data-adjust-bill-id="${String(m.id)}" data-adjust-bill-week="${String(x)}">✏️ Ubah sisa minggu ini</button>${b.remaining>0?`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi lunas</button>`:''}</div>`:''}
    </div>`).join('')}
    </details>
   </div>`;
@@ -863,6 +873,12 @@ document.addEventListener('click',function(event){
  if(deleteButton){
   event.preventDefault();event.stopPropagation();
   hapusAkunMurid(deleteButton.getAttribute('data-hapus-akun'));
+  return;
+ }
+ const adjustButton=event.target.closest('[data-adjust-bill-id]');
+ if(adjustButton){
+  event.preventDefault();event.stopPropagation();
+  adjustBill(adjustButton.getAttribute('data-adjust-bill-id'),adjustButton.getAttribute('data-adjust-bill-week'));
   return;
  }
  const verifyButton=event.target.closest('[data-verifikasi-id]');
