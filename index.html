@@ -320,7 +320,7 @@ function requireAdmin(){if(!isAdmin){alert('Fitur ini hanya untuk Admin.');retur
 async function api(path,method='GET',body=null,token=getToken()){
  let headers={'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
- let res=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body)});
+ let res=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body),cache:'no-store'});
  let raw=await res.text(),j={};
  try{j=raw?JSON.parse(raw):{}}catch(e){j={message:raw}}
  if(!res.ok)throw new Error([j.error||j.message||('Server error '+res.status),j.detail].filter(Boolean).join(' — '));
@@ -856,9 +856,10 @@ async function hapusLoginDipilih(){
  if(!confirm('Hapus '+ids.length+' riwayat login yang dipilih? Akun siswa dan data kas tidak akan terhapus.'))return;
  try{
   const r=await api('/api/admin/login-history','POST',{ids});
-  alert(r.message||((r.deleted||0)+' riwayat login berhasil dihapus.'));
+  if(!r.success)throw new Error(r.error||'Server belum mengonfirmasi penghapusan.');
   loginSelectMode=false;
   await muatLog();
+  alert(r.message||((r.deleted||0)+' riwayat login berhasil dihapus permanen.'));
  }catch(e){alert('Gagal menghapus riwayat login: '+e.message)}
 }
 async function muatLog(){
