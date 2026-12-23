@@ -125,6 +125,17 @@ async function prepareDB(db) {
       expires_at INTEGER NOT NULL
     )
   `).run();
+
+  // Retensi otomatis: hapus catatan login dan registrasi yang lebih lama dari 7 hari.
+  // Akun, sesi, transaksi, dan data kas tidak disentuh.
+  await db.prepare(`
+    DELETE FROM activity_logs
+    WHERE UPPER(TRIM(action)) IN (
+      'LOGIN ADMIN', 'LOGIN SISWA',
+      'REGISTRASI ADMIN', 'REGISTRASI SISWA'
+    )
+    AND datetime(created_at) < datetime('now', '-7 days')
+  `).run();
 }
 
 function normalizeState(original) {
