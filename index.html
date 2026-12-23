@@ -107,6 +107,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 
 <div class="header">
  <div class="topbtn">
+  <button id="refreshServerBtn" onclick="refreshServer()">🔄 Refresh Server</button>
   <button onclick="toggleDark()">🌙 Mode</button>
   <button onclick="mintaAdmin()">⚙️ Admin</button>
   <button onclick="logout()">Keluar</button>
@@ -357,6 +358,33 @@ async function syncState(){
  }
 }
 async function refreshAfterChange(){await loadAdminState()}
+async function refreshServer(){
+ if(!getToken()||(!isAdmin&&!currentUser))
+  return alert('Silakan login terlebih dahulu untuk menyegarkan data server.');
+ const btn=$('refreshServerBtn');
+ if(btn){btn.disabled=true;btn.innerText='⏳ Memuat...'}
+ setServerStatus('⏳ Mengambil data terbaru dari server...','#0d9488');
+ try{
+  if(isAdmin){
+   const adaPerubahanTertunda=!!syncTimer;
+   clearTimeout(syncTimer);syncTimer=null;
+   while(syncBusy)await new Promise(resolve=>setTimeout(resolve,120));
+   if(adaPerubahanTertunda){
+    await syncState();
+    if(lastSaveError)throw new Error('Perubahan lokal belum berhasil disimpan: '+lastSaveError);
+   }
+   await loadAdminState();
+  }else{
+   await loadStudentState();
+  }
+  setServerStatus('✓ Data terbaru berhasil dimuat. Login tetap aktif.','#16a34a');
+ }catch(e){
+  setServerStatus('Gagal refresh server: '+e.message,'#dc2626');
+  alert('Gagal memperbarui data: '+e.message+'\nSesi login tidak dihapus.');
+ }finally{
+  if(btn){btn.disabled=false;btn.innerText='🔄 Refresh Server'}
+ }
+}
 function setServerStatus(t,color='#64748b'){
  $('serverStatus').innerText=t;$('serverStatus').style.color=color;
 }
