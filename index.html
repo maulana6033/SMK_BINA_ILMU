@@ -589,7 +589,7 @@ function adjustBill(id,w){
  const v=prompt('Masukkan sisa tagihan untuk '+weekLabel(week)+'. Isi 0 jika sudah lunas.',String(Number(b.remaining)||0));
  if(v===null)return;
  const raw=v.trim();
- if(raw===''||!/^\\d+(?:[.,]\\d{1,2})?$/.test(raw))return alert('Nominal tidak valid. Masukkan angka 0 atau lebih.');
+ if(raw===''||!/^\d+(?:[.,]\d{1,2})?$/.test(raw))return alert('Nominal tidak valid. Masukkan angka 0 atau lebih.');
  const n=Number(raw.replace(',','.'));
  if(!Number.isFinite(n)||n<0)return alert('Nominal tidak valid.');
  b.remaining=n;b.paid=n===0;b.adjustedAt=today();saveAll();render();
