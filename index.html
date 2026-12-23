@@ -608,9 +608,17 @@ function updatePhone(id){
  let v=prompt('Nomor HP:',m.wa||'');if(v===null)return;m.wa=v.trim();
  let u=getUser(m);if(u)u.wa=m.wa;saveAll();renderAnggota()
 }
+function nomorWhatsAppIndonesia(value){
+ let no=String(value||'').replace(/\D/g,'');
+ if(no.startsWith('00'))no=no.slice(2);
+ if(no.startsWith('0'))no='62'+no.slice(1);
+ else if(no.startsWith('8'))no='62'+no;
+ return no;
+}
 function nagih(nama,wa){
- if(!requireAdmin())return;let no=String(wa||'').replace(/\D/g,'');
- if(!no)return alert('Nomor HP belum tersedia.');
+ if(!requireAdmin())return;
+ let no=nomorWhatsAppIndonesia(wa);
+ if(!no||no.length<10||no.length>15)return alert('Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau 628xxxxxxxxxx.');
  let m=findMember(nama),total=m?arrears(m):0;
  let msg=`Halo ${nama}, pengingat iuran kas ${setting.nama}. Total tunggakan kamu ${fmt(total)}. Mohon konfirmasi pembayaran kepada bendahara.`;
  window.open('https://wa.me/'+no+'?text='+encodeURIComponent(msg),'_blank');
