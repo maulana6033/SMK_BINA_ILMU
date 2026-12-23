@@ -264,7 +264,7 @@ let data=[],members=[],users=[],admins=[],pikets=[],holidays=[];
 let setting={nama:'SMK BINA ILMU',sub:'Uang Kas Sekolah',adminNama:'ADMIN',iuran:10000,target:0,waAdmin:''};
 let currentUser=null,isAdmin=false,mode='daftar',editHolidayId=null,editId=null;
 let authToken='',syncTimer=null,syncBusy=false,syncAgain=false,serverReady=false;
-let lastSaveError='';
+let lastSaveError='',loginSelectMode=false;
 
 function tokenSet(v){authToken=v||''}
 function getToken(){return authToken}
@@ -764,17 +764,43 @@ async function resetGlobal(){
   alert('Reset Global berhasil.');
  }catch(e){alert('Reset Global gagal: '+e.message)}
 }
+function ubahModePilihLogin(){
+ if(!requireAdmin())return;
+ loginSelectMode=!loginSelectMode;
+ muatLog();
+}
+function perbaruiJumlahLoginDipilih(){
+ const jumlah=document.querySelectorAll('[data-login-log-id]:checked').length;
+ const label=$('jumlahLoginDipilih');
+ if(label)label.textContent=jumlah;
+}
+async function hapusLoginDipilih(){
+ if(!requireAdmin())return;
+ const ids=[...document.querySelectorAll('[data-login-log-id]:checked')].map(el=>Number(el.getAttribute('data-login-log-id')));
+ if(!ids.length)return alert('Centang riwayat login yang ingin dihapus.');
+ if(!confirm('Hapus '+ids.length+' riwayat login yang dipilih? Akun siswa dan data kas tidak akan terhapus.'))return;
+ try{
+  const r=await api('/api/admin/login-history','POST',{ids});
+  alert(r.message||((r.deleted||0)+' riwayat login berhasil dihapus.'));
+  loginSelectMode=false;
+  await muatLog();
+ }catch(e){alert('Gagal menghapus riwayat login: '+e.message)}
+}
 async function muatLog(){
  if(!requireAdmin())return;
  try{
   let r=await api('/api/admin/logs');
   let logs=r.logs||r.data?.logs||r.data||[];
-  $('activityLogs').innerHTML=Array.isArray(logs)&&logs.length?logs.map(x=>`
-   <div class="item" style="display:block">
-    <b>${safe(x.action||'Aktivitas')}</b><br>
-    <small>${safe(x.actor||'Admin')} • ${safe(x.created_at||x.createdAt||'')}</small>
-    <div style="font-size:12px">${safe(x.details||'')}</div>
-   </div>`).join(''):'<div class="empty">Belum ada log aktivitas.</div>';
+  const daftar=Array.isArray(logs)?logs:[];
+  const jumlahLogin=daftar.filter(x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').toUpperCase())).length;
+  const tombolMode='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn2" type="button" data-toggle-login-select>'+(loginSelectMode?'↩️ Batal Pilih':'🗑️ Pilih Riwayat Login')+'</button>'+(loginSelectMode?'<button class="btn2" type="button" data-delete-login-selected>Hapus yang Dipilih (<span id="jumlahLoginDipilih">0</span>)</button>':'')+'</div>';
+  const isi=daftar.length?daftar.map(x=>{
+   const isLogin=['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').toUpperCase());
+   const pilih=isLogin&&loginSelectMode?'<label style="display:block;margin-bottom:7px"><input type="checkbox" data-login-log-id="'+Number(x.id)+'"> Pilih riwayat ini</label>':'';
+   return '<div class="item" style="display:block">'+pilih+'<b>'+safe(x.action||'Aktivitas')+'</b><br><small>'+safe(x.actor||'Admin')+' • '+safe(x.created_at||x.createdAt||'')+'</small><div style="font-size:12px">'+safe(x.details||'')+'</div></div>';
+  }).join(''):'<div class="empty">Belum ada log aktivitas.</div>';
+  $('activityLogs').innerHTML=tombolMode+(loginSelectMode&&jumlahLogin===0?'<div class="empty">Tidak ada riwayat login yang bisa dipilih.</div>':'')+isi;
+  perbaruiJumlahLoginDipilih();
  }catch(e){$('activityLogs').innerHTML='<div class="empty">Gagal memuat log: '+safe(e.message)+'</div>'}
 }
 function kirimRekapWA(){
@@ -827,6 +853,10 @@ function migrate(){
 // Handler hapus akun memakai event delegation agar tetap bekerja di WebView.
 Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid,muatLog});
 document.addEventListener('click',function(event){
+ const toggleLoginButton=event.target.closest('[data-toggle-login-select]');
+ if(toggleLoginButton){event.preventDefault();event.stopPropagation();ubahModePilihLogin();return;}
+ const deleteLoginButton=event.target.closest('[data-delete-login-selected]');
+ if(deleteLoginButton){event.preventDefault();event.stopPropagation();hapusLoginDipilih();return;}
  const logButton=event.target.closest('[data-muat-log]');
  if(logButton){event.preventDefault();event.stopPropagation();muatLog();return;}
  const deleteButton=event.target.closest('[data-hapus-akun]');
@@ -846,6 +876,9 @@ document.addEventListener('click',function(event){
   event.preventDefault();event.stopPropagation();
   editAnggota(editButton.getAttribute('data-edit-siswa'));
  }
+});
+document.addEventListener('change',function(event){
+ if(event.target.matches('[data-login-log-id]'))perbaruiJumlahLoginDipilih();
 });
 $('tanggal').value=today();
 $('tglNow').innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
