@@ -882,24 +882,47 @@ async function handle(request, env) {
     }
 
     const placeholders = ids.map(() => "?").join(",");
-    const result = await env.DB.prepare(`
-      DELETE FROM activity_logs
+    const eligible = await env.DB.prepare(`
+      SELECT id
+      FROM activity_logs
       WHERE id IN (${placeholders})
-        AND action IN ('LOGIN ADMIN', 'LOGIN SISWA')
-    `).bind(...ids).run();
+        AND UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).bind(...ids).all();
 
-    const deleted = Number(result.meta?.changes || 0);
-    await logActivity(
-      env.DB,
-      "HAPUS RIWAYAT LOGIN",
-      "Admin",
-      deleted + " riwayat login dihapus"
-    );
+    const eligibleIds = (eligible.results || []).map(row => Number(row.id));
+    if (eligibleIds.length) {
+      const deletePlaceholders = eligibleIds.map(() => "?").join(",");
+      await env.DB.prepare(`
+        DELETE FROM activity_logs
+        WHERE id IN (${deletePlaceholders})
+          AND UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+      `).bind(...eligibleIds).run();
+    }
 
+    const remaining = eligibleIds.length
+      ? await env.DB.prepare(`
+          SELECT COUNT(*) AS total
+          FROM activity_logs
+          WHERE id IN (${eligibleIds.map(() => "?").join(",")})
+            AND UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+        `).bind(...eligibleIds).first()
+      : { total: 0 };
+
+    const deleted = Math.max(0, eligibleIds.length - Number(remaining?.total || 0));
+    if (Number(remaining?.total || 0) > 0) {
+      return response({
+        success: false,
+        deleted,
+        error: "Sebagian riwayat login belum berhasil dihapus. Muat ulang lalu coba lagi."
+      }, 500);
+    }
+
+    // Jangan membuat log baru di sini agar penghapusan tidak meninggalkan
+    // catatan yang terlihat seperti riwayat login masih tersisa.
     return response({
       success: true,
       deleted,
-      message: deleted + " riwayat login berhasil dihapus."
+      message: deleted + " riwayat login berhasil dihapus permanen."
     });
   }
 
