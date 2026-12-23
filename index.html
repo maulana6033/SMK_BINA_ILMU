@@ -241,7 +241,7 @@ body.dark .nav{background:#1e293b}
  </div>
  <div class="box">
   <h3>📋 Log Aktivitas Admin</h3>
-  <button class="btn2" onclick="muatLog()">🔄 Muat Log</button>
+  <button class="btn2" type="button" data-muat-log>🔄 Muat Log</button>
   <div id="activityLogs"></div>
  </div>
 </div>
@@ -825,8 +825,10 @@ function migrate(){
 }
 
 // Handler hapus akun memakai event delegation agar tetap bekerja di WebView.
-Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid});
+Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid,muatLog});
 document.addEventListener('click',function(event){
+ const logButton=event.target.closest('[data-muat-log]');
+ if(logButton){event.preventDefault();event.stopPropagation();muatLog();return;}
  const deleteButton=event.target.closest('[data-hapus-akun]');
  if(deleteButton){
   event.preventDefault();event.stopPropagation();
