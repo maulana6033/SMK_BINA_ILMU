@@ -802,6 +802,9 @@ function migrate(){
  members.forEach(m=>{m.createdAt||=today();m.weeklyBills||={};m.wa||=''});
  members.forEach(ensureBills);
 }
+
+// Pastikan handler tombol anggota dapat dipanggil oleh atribut onclick di semua WebView/browser.
+Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid});
 $('tanggal').value=today();
 $('tglNow').innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 loginUI();render();showTab('dashboard');checkServer();
