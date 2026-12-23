@@ -126,16 +126,6 @@ async function prepareDB(db) {
     )
   `).run();
 
-  // Retensi otomatis: hapus catatan login dan registrasi yang lebih lama dari 7 hari.
-  // Akun, sesi, transaksi, dan data kas tidak disentuh.
-  await db.prepare(`
-    DELETE FROM activity_logs
-    WHERE UPPER(TRIM(action)) IN (
-      'LOGIN ADMIN', 'LOGIN SISWA',
-      'REGISTRASI ADMIN', 'REGISTRASI SISWA'
-    )
-    AND datetime(created_at) < datetime('now', '-7 days')
-  `).run();
 }
 
 function normalizeState(original) {
@@ -995,6 +985,29 @@ async function handle(request, env) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    if (!env.DB) throw new Error("Binding D1 DB belum dipasang.");
+    await prepareDB(env.DB);
+
+    // Minggu 23.59 WIB: hapus HANYA log login admin dan siswa.
+    // Akun, sesi, registrasi, transaksi, dan data kas tidak disentuh.
+    await env.DB.prepare(`
+      DELETE FROM activity_logs
+      WHERE UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).run();
+
+    // Verifikasi langsung dari D1. Jika masih ada, tandai eksekusi gagal.
+    const remaining = await env.DB.prepare(`
+      SELECT COUNT(*) AS total
+      FROM activity_logs
+      WHERE UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).first();
+
+    if (Number(remaining?.total || 0) !== 0) {
+      throw new Error("Verifikasi gagal: masih ada " + Number(remaining?.total || 0) + " riwayat login tersisa.");
+    }
+  },
+
   async fetch(request, env) {
     try {
       return await handle(request, env);
