@@ -6,17 +6,17 @@
 <title>UANG KAS - SMK BINA ILMU</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#f1f5f9;padding:12px;padding-bottom:115px}
+body{background:#f1f5f9;padding:12px;padding-bottom:120px}
 body.dark{background:#0f172a;color:#fff}
 body.dark .box,body.dark .card,body.dark .member{background:#1e293b;color:#fff}
 body.dark input,body.dark select{background:#0f172a;color:#fff;border-color:#334155}
-.header{background:linear-gradient(135deg,#0f4c81,#1e40af,#7c3aed);color:#fff;padding:20px;border-radius:20px;text-align:center;position:relative}
-.header h1{font-size:23px}.header p{font-size:13px;opacity:.9}
-.saldo-big{font-size:36px;font-weight:800;margin:8px 0 2px}
-.topbtn{position:absolute;top:12px;right:12px;display:flex;gap:6px}
-.topbtn button{background:rgba(255,255,255,.25);border:none;color:#fff;padding:7px 10px;border-radius:20px;cursor:pointer}
+.header{background:linear-gradient(135deg,#0f4c81,#1e40af,#7c3aed);color:#fff;padding:18px;border-radius:20px;text-align:center;position:relative}
+.header h1{font-size:22px}.header p{font-size:13px;opacity:.9}
+.saldo-big{font-size:34px;font-weight:800;margin:8px 0 2px}
+.topbtn{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.topbtn button{background:rgba(255,255,255,.25);border:none;color:#fff;padding:7px 10px;border-radius:20px;cursor:pointer;font-size:12px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.card{background:#fff;padding:14px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card{background:#fff;padding:14px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer}
 .card small{color:#64748b;font-size:12px}.card b{font-size:17px;display:block;margin-top:4px}
 .masuk{color:#16a34a}.keluar{color:#dc2626}
 .box{background:#fff;padding:16px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:14px}
@@ -28,7 +28,7 @@ input,select{width:100%;padding:11px;border:1.5px solid #e2e8f0;border-radius:10
 .jenis button.active-masuk{background:#dcfce7;border-color:#16a34a;color:#16a34a}
 .jenis button.active-keluar{background:#fee2e2;border-color:#dc2626;color:#dc2626}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;background:#0f4c81;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:4px}
-.btn-green{background:#16a34a}.btn-orange{background:#f97316}.btn-red{background:#dc2626}.btn-purple{background:#7c3aed}
+.btn-green{background:#16a34a}.btn-orange{background:#f97316}.btn-red{background:#dc2626}.btn-purple{background:#7c3aed}.btn-gray{background:#64748b}
 .btn2{padding:9px 11px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;font-size:12px;font-weight:700;cursor:pointer}body.dark .btn2{background:#0f172a;color:#fff;border-color:#334155}
 .filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filter input,.filter select{margin:0;flex:1;min-width:100px}
 .item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #f1f5f9;gap:8px}
@@ -44,15 +44,17 @@ input,select{width:100%;padding:11px;border:1.5px solid #e2e8f0;border-radius:10
 .member{border:1.5px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:8px;background:#fff}
 .pill{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700}.pill-ok{background:#dcfce7;color:#15803d}.pill-no{background:#fee2e2;color:#dc2626}.pill-warn{background:#fef3c7;color:#92400e}
 .tabs{display:flex;gap:8px;margin:14px 0;overflow-x:auto;padding-bottom:4px}
-.tabs button{padding:10px 14px;border-radius:20px;border:1px solid #e2e8f0;background:#fff;font-weight:700;white-space:nowrap;cursor:pointer}body.dark .tabs button{background:#1e293b;color:#fff}
-.tabs button.active{background:#0f4c81;color:#fff}
+.tabs button{padding:11px 16px;border-radius:20px;border:1px solid #e2e8f0;background:#fff;font-weight:700;white-space:nowrap;cursor:pointer;font-size:13px}body.dark .tabs button{background:#1e293b;color:#fff}
+.tabs button.active{background:#0f4c81;color:#fff;border-color:#0f4c81}
 .hidden{display:none!important}
-/* KUNCI KHUSUS ADMIN SAJA */
-#adminLock{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
-.lockbox{background:#fff;padding:26px;border-radius:22px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
-.lockbox h2{font-size:20px;color:#0f172a}.lockbox p{color:#64748b;font-size:13px;margin-bottom:14px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0 14px;box-shadow:0 -2px 15px rgba(0,0,0,.08);z-index:99}body.dark .nav{background:#1e293b}
-.nav button{border:none;background:none;font-size:10px;cursor:pointer;color:#64748b}body.dark .nav button{color:#94a3b8}
+#loginPage{position:fixed;inset:0;background:linear-gradient(135deg,#0f4c81,#1e40af,#7c3aed);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.loginbox{background:#fff;padding:24px;border-radius:22px;width:100%;max-width:400px;text-align:center}
+.loginbox h2{font-size:22px;color:#0f172a}.loginbox p{color:#64748b;font-size:13px;margin-bottom:14px}
+.loginbox input,.loginbox select{text-align:left}
+#adminLock{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:#fff;padding:26px;border-radius:22px;width:100%;max-width:380px;text-align:center}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(6,1fr);padding:8px 0 14px;box-shadow:0 -2px 15px rgba(0,0,0,.08);z-index:99}body.dark .nav{background:#1e293b}
+.nav button{border:none;background:none;font-size:10px;cursor:pointer;color:#64748b;padding:4px}body.dark .nav button{color:#94a3b8}
 .nav button.active{color:#0f4c81;font-weight:800}.nav span{font-size:22px;display:block}
 .kwitansi{border:2px dashed #0f4c81;padding:16px;border-radius:12px;background:#fff;color:#111}
 .kwitansi h2{text-align:center;color:#0f4c81}
@@ -61,157 +63,272 @@ input,select{width:100%;padding:11px;border:1.5px solid #e2e8f0;border-radius:10
 </head>
 <body>
 
-<!-- 🔐 KUNCI KHUSUS ADMIN - MUNCUL HANYA PAS KLIK ADMIN -->
+<!-- 1. HALAMAN DAFTAR / LOGIN MURID - MUNCUL PERTAMA KALI -->
+<div id="loginPage">
+  <div class="loginbox">
+    <div style="font-size:55px">🏫</div>
+    <h2>SMK BINA ILMU</h2>
+    <p style="font-weight:700;color:#0f4c81;margin-bottom:4px">UANG KAS SEKOLAH</p>
+    <p id="loginSub">Daftar dulu pakai Nama Murid & Sandi kamu.<br>Kalau sudah pernah daftar, tinggal Login.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <button id="tabDaftarBtn" class="btn" onclick="gantiModeLogin('daftar')" style="margin:0">📝 DAFTAR</button>
+      <button id="tabLoginBtn" class="btn btn-gray" onclick="gantiModeLogin('login')" style="margin:0">🔑 LOGIN</button>
+    </div>
+
+    <label style="text-align:left;display:block">👤 NAMA MURID</label>
+    <input type="text" id="muridNama" placeholder="Contoh: Amir">
+    <label style="text-align:left;display:block">🏫 KELAS</label>
+    <select id="muridKelas"><option>X TKJ</option><option>X RPL</option><option>X DKV</option><option>XI TKJ</option><option>XI RPL</option><option>XII TKJ</option><option>XII RPL</option><option>Guru / Staff</option></select>
+    <label style="text-align:left;display:block">🔑 SANDI (Buat Sandi Kamu Sendiri)</label>
+    <input type="password" id="muridPass" placeholder="Contoh: amir123">
+    <label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px"><input type="checkbox" onclick="document.getElementById('muridPass').type=this.checked?'text':'password'" style="width:auto;margin:0"> Lihat Sandi</label>
+    <label style="text-align:left;display:block" id="labelKonfirm">🔑 ULANGI SANDI</label>
+    <input type="password" id="muridPass2" placeholder="Ulangi sandi yang sama">
+
+    <button class="btn btn-green" id="btnMasukMurid" onclick="prosesMurid()">✅ DAFTAR & MASUK</button>
+    <p id="infoAkun" style="margin-top:12px;font-size:12px;background:#eff6ff;padding:10px;border-radius:10px;color:#0f4c81"></p>
+    <p style="font-size:11px;margin-top:8px">Akun tersimpan di HP ini. Kalau ganti HP, daftar lagi ya.</p>
+  </div>
+</div>
+
+<!-- KUNCI ADMIN SAJA -->
 <div id="adminLock">
   <div class="lockbox">
     <div style="font-size:50px">🔐</div>
     <h2>AREA ADMIN</h2>
-    <p style="font-weight:700;color:#0f4c81;margin-bottom:4px">SMK BINA ILMU</p>
-    <p>Hanya Admin yang bisa masuk ke sini.<br>Masukkan password admin:</p>
-    <label style="text-align:left;display:block">PASSWORD ADMIN</label>
-    <input type="password" id="pinInput" placeholder="BINA ILMU" style="text-align:center;font-weight:700;font-size:16px" onkeypress="if(event.key==='Enter') cekPin()">
-    <label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px"><input type="checkbox" onclick="document.getElementById('pinInput').type=this.checked?'text':'password'" style="width:auto;margin:0"> Lihat Password</label>
-    <button class="btn" onclick="cekPin()">🔓 MASUK ADMIN</button>
-    <button class="btn btn-gray" style="background:#64748b" onclick="tutupAdminLock()">⬅️ KEMBALI</button>
-    <p style="margin-top:12px;font-size:11px">Password Default: <b>BINA ILMU</b><br><a href="#" onclick="if(confirm('Reset password ke BINA ILMU?')){setting.pin='BINA ILMU';admins[0].pass='BINA ILMU';saveSetting();alert('Reset ke BINA ILMU')} return false;">Lupa Password? Klik Reset</a></p>
+    <p>Password Admin SMK BINA ILMU</p>
+    <input type="password" id="pinInput" placeholder="BINA ILMU" style="text-align:center;font-weight:700" onkeypress="if(event.key==='Enter') cekPinAdmin()">
+    <button class="btn" onclick="cekPinAdmin()">🔓 MASUK ADMIN</button>
+    <button class="btn btn-gray" onclick="tutupAdminLock()">⬅️ KEMBALI</button>
+    <p style="margin-top:10px;font-size:11px">Default: <b>BINA ILMU</b></p>
   </div>
 </div>
 
-<div class="header"><div class="topbtn"><button onclick="toggleDark()">🌙</button><button onclick="mintaAdmin()">⚙️ Admin 🔒</button></div><div style="font-size:40px">🏫</div><h1 id="judulSekolah">SMK BINA ILMU</h1><p id="namaKas">Uang Kas Sekolah</p><div class="saldo-big" id="saldo">Rp 0</div><p>Saldo Kas • <span id="tglNow"></span> • Bisa dibuka semua siswa tanpa password</p><div style="text-align:left;margin-top:12px;background:rgba(255,255,255,.18);padding:12px;border-radius:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>🎯 Target: <b id="targetLabel"></b></span><span id="targetPersen">0%</span></div><div class="progress" style="background:rgba(255,255,255,.3)"><div id="targetBar" style="width:0%"></div></div><small id="targetSisa"></small></div><div style="margin-top:8px;font-size:12px">👤 Mode: <b id="loginSebagai">SISWA / UMUM</b> • 💰 Tabungan: <b id="totalTabunganHead">Rp 0</b> • 📌 Hutang: <b id="totalHutangHead">Rp 0</b></div></div>
-
-<div class="tabs no-print">
-<button class="active" onclick="showTab('home',this)">🏠 Beranda</button>
-<button onclick="showTab('anggota',this)">👥 Anggota</button>
-<button onclick="showTab('hutang',this)">💳 Hutang</button>
-<button onclick="showTab('tabungan',this)">🏦 Tabungan</button>
-<button onclick="showTab('laporan',this)">📊 Laporan</button>
-<button onclick="mintaAdmin()">⚙️ Admin 🔒</button>
+<!-- HEADER -->
+<div class="header">
+  <div class="topbtn"><button onclick="toggleDark()">🌙 Mode</button><button onclick="mintaAdmin()">⚙️ Admin 🔒</button><button onclick="logoutMurid()">🚪 Keluar</button></div>
+  <div style="font-size:38px">🏫</div>
+  <h1 id="judulSekolah">SMK BINA ILMU</h1>
+  <p id="namaKas">Uang Kas Sekolah</p>
+  <div class="saldo-big" id="saldo">Rp 0</div>
+  <p>Saldo Kas • <span id="tglNow"></span></p>
+  <div style="text-align:left;margin-top:12px;background:rgba(255,255,255,.18);padding:12px;border-radius:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>🎯 Target: <b id="targetLabel"></b></span><span id="targetPersen">0%</span></div><div class="progress" style="background:rgba(255,255,255,.3)"><div id="targetBar" style="width:0%"></div></div><small id="targetSisa"></small></div>
+  <div style="margin-top:8px;font-size:12px">👤 Login: <b id="loginSebagai">-</b> • <span id="kelasSaya"></span> • 💰 Tabungan: <b id="totalTabunganHead">Rp 0</b> • 📌 Hutang: <b id="totalHutangHead">Rp 0</b></div>
 </div>
 
-<div id="tab-home">
-<div class="cards"><div class="card"><small>📈 Masuk</small><b class="masuk" id="totalMasuk">Rp 0</b></div><div class="card"><small>📉 Keluar</small><b class="keluar" id="totalKeluar">Rp 0</b></div><div class="card"><small>🏦 Tabungan</small><b style="color:#0f4c81" id="totalTabungan">Rp 0</b></div><div class="card"><small>💳 Hutang Aktif</small><b style="color:#d97706" id="totalHutang">Rp 0</b></div></div>
-<div class="box"><h3>➕ Tambah Transaksi Kas</h3><div class="jenis"><button id="btnMasuk" onclick="setJenis('masuk')">⬆️ PEMASUKAN</button><button id="btnKeluar" onclick="setJenis('keluar')">⬇️ PENGELUARAN</button></div><label>Nominal</label><input type="number" id="nominal" placeholder="20000" inputmode="numeric"><div class="row"><div><label>Kategori</label><select id="kategori"><option>Iuran Kas</option><option>Tabungan</option><option>Denda</option><option>Donasi</option><option>Jajan / Konsumsi</option><option>Alat Tulis</option><option>Acara / Event</option><option>Transport</option><option>Lainnya</option></select></div><div><label>Tanggal</label><input type="date" id="tanggal"></div></div><label>Anggota</label><select id="namaSelect" onchange="if(this.value) document.getElementById('nama').value=this.value"><option value="">-- Pilih Anggota --</option></select><input type="text" id="nama" placeholder="Nama - Keterangan"><label>Kelas</label><select id="kelas"><option>X TKJ</option><option>X RPL</option><option>X DKV</option><option>XI TKJ</option><option>XI RPL</option><option>XII TKJ</option><option>XII RPL</option><option>Guru / Staff</option></select><label>Metode</label><select id="metode"><option>Cash</option><option>Transfer / QRIS</option><option>DANA / OVO</option><option>Bank</option></select><label>Catatan</label><input type="text" id="catatan" placeholder="Opsional"><button class="btn" onclick="simpan()">💾 SIMPAN</button><button class="btn btn-green" onclick="cepatBayar()">⚡ BAYAR IURAN CEPAT</button></div>
-<div class="box"><h3>📅 Jadwal Piket</h3><label>Hari</label><select id="piketHari"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select><label>Nama Petugas</label><input type="text" id="piketNama" placeholder="Amir & Budi"><label>Tugas</label><input type="text" id="piketTugas" placeholder="Sapu kelas, dll"><button class="btn btn-orange" onclick="tambahPiket()">➕ TAMBAH PIKET</button><div id="listPiket" style="margin-top:10px"></div></div>
-<div class="box"><div class="top"><h3>🧾 Riwayat Kas</h3><span class="badge" id="persen">0%</span></div><div class="filter"><input type="text" id="cari" placeholder="🔍 Cari..." oninput="render()"><select id="filterJenis" onchange="render()"><option value="semua">Semua</option><option value="masuk">Masuk</option><option value="keluar">Keluar</option></select><input type="month" id="filterBulan" onchange="render()"></div><div id="list"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn2" onclick="exportCSV()">📥 CSV</button><button class="btn2" onclick="window.print()">🖨️ Print</button><button class="btn2" onclick="kirimRekapWA()">📲 Rekap WA</button></div></div>
+<!-- TABS - SEMUA BISA DIPENCET -->
+<div class="tabs no-print">
+  <button id="btnTab-dashboard" class="active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+  <button id="btnTab-home" onclick="showTab('home',this)">🏠 Kas</button>
+  <button id="btnTab-anggota" onclick="showTab('anggota',this)">👥 Anggota</button>
+  <button id="btnTab-hutang" onclick="showTab('hutang',this)">💳 Hutang</button>
+  <button id="btnTab-tabungan" onclick="showTab('tabungan',this)">🏦 Tabungan</button>
+  <button id="btnTab-laporan" onclick="showTab('laporan',this)">📄 Laporan</button>
+  <button onclick="mintaAdmin()">⚙️ Admin 🔒</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard">
+  <div class="cards">
+    <div class="card" onclick="showTab('home',document.getElementById('btnTab-home'))"><small>📈 Total Masuk</small><b class="masuk" id="totalMasuk">Rp 0</b><small>👉 Klik untuk lihat detail</small></div>
+    <div class="card" onclick="showTab('home',document.getElementById('btnTab-home'))"><small>📉 Total Keluar</small><b class="keluar" id="totalKeluar">Rp 0</b><small>👉 Klik untuk lihat detail</small></div>
+    <div class="card" onclick="showTab('anggota',document.getElementById('btnTab-anggota'))"><small>👥 Total Anggota</small><b id="totalAnggotaDash">0 Siswa</b><small>👉 Klik untuk lihat anggota</small></div>
+    <div class="card" onclick="showTab('tabungan',document.getElementById('btnTab-tabungan'))"><small>🏦 Total Tabungan</small><b style="color:#0f4c81" id="totalTabungan">Rp 0</b><small>👉 Klik untuk lihat tabungan</small></div>
+  </div>
+  <div class="box"><h3>👋 Halo, <span id="namaHalo">Murid</span>!</h3><p style="font-size:13px;color:#64748b;line-height:1.6">Status kamu bulan ini: <b id="statusSaya">-</b><br>Tabungan kamu: <b id="tabunganSaya" style="color:#0f4c81">Rp 0</b><br>Jatuh tempo iuran tanggal <b id="jatuhTempoDash">10</b> tiap bulan.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn btn-green" style="margin:0" onclick="cepatBayar()">⚡ BAYAR IURAN</button><button class="btn" style="margin:0" onclick="showTab('laporan',document.getElementById('btnTab-laporan'))">📄 LIHAT LAPORAN</button></div></div>
+  <div class="box"><h3>📊 Ringkasan Bulan Ini</h3><div id="ringkasanDash"></div></div>
+  <div class="box"><h3>🏆 Top 5 Rajin Bayar</h3><div id="topDash"></div></div>
+  <div class="box"><h3>🕐 Transaksi Terakhir (5)</h3><div id="terakhirDash"></div><button class="btn2" style="margin-top:10px" onclick="showTab('home',document.getElementById('btnTab-home'))">Lihat Semua Transaksi →</button></div>
+</div>
+
+<!-- KAS -->
+<div id="tab-home" class="hidden">
+  <div class="box"><h3>➕ Tambah Transaksi Kas</h3><div class="jenis"><button id="btnMasuk" onclick="setJenis('masuk')">⬆️ PEMASUKAN</button><button id="btnKeluar" onclick="setJenis('keluar')">⬇️ PENGELUARAN</button></div><label>Nominal</label><input type="number" id="nominal" placeholder="20000" inputmode="numeric"><div class="row"><div><label>Kategori</label><select id="kategori"><option>Iuran Kas</option><option>Tabungan</option><option>Denda</option><option>Donasi</option><option>Jajan / Konsumsi</option><option>Alat Tulis</option><option>Acara / Event</option><option>Transport</option><option>Lainnya</option></select></div><div><label>Tanggal</label><input type="date" id="tanggal"></div></div><label>Anggota</label><select id="namaSelect" onchange="if(this.value) document.getElementById('nama').value=this.value"><option value="">-- Pilih Anggota --</option></select><input type="text" id="nama" placeholder="Nama - Keterangan"><label>Kelas</label><select id="kelas"><option>X TKJ</option><option>X RPL</option><option>X DKV</option><option>XI TKJ</option><option>XI RPL</option><option>XII TKJ</option><option>XII RPL</option><option>Guru / Staff</option></select><label>Metode</label><select id="metode"><option>Cash</option><option>Transfer / QRIS</option><option>DANA / OVO</option><option>Bank</option></select><label>Catatan</label><input type="text" id="catatan" placeholder="Opsional"><button class="btn" onclick="simpan()">💾 SIMPAN TRANSAKSI</button><button class="btn btn-green" onclick="cepatBayar()">⚡ BAYAR IURAN CEPAT</button></div>
+  <div class="box"><h3>📅 Jadwal Piket</h3><label>Hari</label><select id="piketHari"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select><label>Nama Petugas</label><input type="text" id="piketNama" placeholder="Amir & Budi"><label>Tugas</label><input type="text" id="piketTugas" placeholder="Sapu kelas"><button class="btn btn-orange" onclick="tambahPiket()">➕ TAMBAH PIKET</button><div id="listPiket" style="margin-top:10px"></div></div>
+  <div class="box"><div class="top"><h3>🧾 Riwayat Kas</h3><span class="badge" id="persen">0%</span></div><div class="filter"><input type="text" id="cari" placeholder="🔍 Cari..." oninput="render()"><select id="filterJenis" onchange="render()"><option value="semua">Semua</option><option value="masuk">Masuk</option><option value="keluar">Keluar</option></select><input type="month" id="filterBulan" onchange="render()"></div><div id="list"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn2" onclick="exportCSV()">📥 CSV</button><button class="btn2" onclick="window.print()">🖨️ Print</button><button class="btn2" onclick="kirimRekapWA()">📲 Rekap WA</button></div></div>
 </div>
 
 <div id="tab-anggota" class="hidden">
-<div class="box"><h3>👥 Tambah Siswa</h3><label>Nama</label><input type="text" id="namaAnggota" placeholder="Amir"><div class="row"><div><label>Kelas</label><select id="kelasAnggota"><option>X TKJ</option><option>X RPL</option><option>XI TKJ</option><option>XI RPL</option><option>XII TKJ</option><option>XII RPL</option></select></div><div><label>WA (628xxx)</label><input type="text" id="waAnggota" placeholder="62812xxxx"></div></div><button class="btn" onclick="tambahAnggota()">➕ TAMBAH</button></div>
-<div class="box"><div class="top"><h3>📋 Status Bayar</h3><select id="bulanAnggota" onchange="renderAnggota()" style="width:140px;margin:0"></select></div><p style="font-size:12px;color:#64748b">Iuran: <b id="iuranLabel"></b></p><div id="listAnggota"></div><button class="btn btn-orange" onclick="nagihSemua()">📲 NAGIH SEMUA BELUM BAYAR</button></div>
-<div class="box"><h3>📊 Rekap Per Kelas</h3><div id="rekapKelas"></div></div>
+  <div class="box"><h3>👥 Tambah Siswa</h3><label>Nama</label><input type="text" id="namaAnggota" placeholder="Amir"><div class="row"><div><label>Kelas</label><select id="kelasAnggota"><option>X TKJ</option><option>X RPL</option><option>XI TKJ</option><option>XI RPL</option><option>XII TKJ</option><option>XII RPL</option></select></div><div><label>WA (628xxx)</label><input type="text" id="waAnggota" placeholder="62812xxxx"></div></div><button class="btn" onclick="tambahAnggota()">➕ TAMBAH ANGGOTA</button></div>
+  <div class="box"><div class="top"><h3>📋 Status Bayar</h3><select id="bulanAnggota" onchange="renderAnggota()" style="width:140px;margin:0"></select></div><p style="font-size:12px;color:#64748b">Iuran: <b id="iuranLabel"></b></p><div id="listAnggota"></div><button class="btn btn-orange" onclick="nagihSemua()">📲 NAGIH SEMUA BELUM BAYAR</button></div>
+  <div class="box"><h3>📊 Rekap Per Kelas</h3><div id="rekapKelas"></div></div>
 </div>
 
 <div id="tab-hutang" class="hidden">
-<div class="box"><h3>💳 Tambah Hutang / Pinjam Kas</h3><label>Siapa yang Pinjam?</label><input type="text" id="hutangNama" placeholder="Nama Peminjam"><div class="row"><div><label>Nominal</label><input type="number" id="hutangNominal" placeholder="50000"></div><div><label>Jatuh Tempo</label><input type="date" id="hutangTempo"></div></div><label>Alasan</label><input type="text" id="hutangAlasan" placeholder="Contoh: Beli perlengkapan lomba"><button class="btn btn-red" onclick="tambahHutang()">💳 SIMPAN HUTANG</button></div>
-<div class="box"><h3>📌 Daftar Hutang</h3><div id="listHutang"></div></div>
+  <div class="box"><h3>💳 Tambah Hutang</h3><label>Siapa yang Pinjam?</label><input type="text" id="hutangNama" placeholder="Nama Peminjam"><div class="row"><div><label>Nominal</label><input type="number" id="hutangNominal" placeholder="50000"></div><div><label>Jatuh Tempo</label><input type="date" id="hutangTempo"></div></div><label>Alasan</label><input type="text" id="hutangAlasan" placeholder="Beli perlengkapan lomba"><button class="btn btn-red" onclick="tambahHutang()">💳 SIMPAN HUTANG</button></div>
+  <div class="box"><h3>📌 Daftar Hutang</h3><div id="listHutang"></div></div>
 </div>
 
 <div id="tab-tabungan" class="hidden">
-<div class="box"><h3>🏦 Tabungan Siswa</h3><label>Nama Siswa</label><select id="tabNama"><option value="">-- Pilih Siswa --</option></select><div class="row"><div><label>Nominal</label><input type="number" id="tabNominal" placeholder="10000"></div><div><label>Jenis</label><select id="tabJenis"><option value="setor">Setor (+)</option><option value="tarik">Tarik (-)</option></select></div></div><button class="btn btn-purple" onclick="tabunganAction()">🏦 PROSES TABUNGAN</button></div>
-<div class="box"><h3>💰 Saldo Tabungan Per Siswa</h3><div id="listTabungan"></div></div>
+  <div class="box"><h3>🏦 Tabungan Siswa</h3><label>Nama Siswa</label><select id="tabNama"><option value="">-- Pilih Siswa --</option></select><div class="row"><div><label>Nominal</label><input type="number" id="tabNominal" placeholder="10000"></div><div><label>Jenis</label><select id="tabJenis"><option value="setor">Setor (+)</option><option value="tarik">Tarik (-)</option></select></div></div><button class="btn btn-purple" onclick="tabunganAction()">🏦 PROSES TABUNGAN</button></div>
+  <div class="box"><h3>💰 Saldo Tabungan Per Siswa</h3><div id="listTabungan"></div></div>
 </div>
 
 <div id="tab-laporan" class="hidden">
-<div class="box"><h3>📊 Laporan Bulanan</h3><div id="laporanBulan"></div></div>
-<div class="box"><h3>🏆 Top 5 Rajin Bayar</h3><div id="topBayar"></div></div>
-<div class="box"><h3>📈 Pengeluaran Terbesar</h3><div id="kategoriKeluar"></div></div>
-<div class="box"><h3>🧾 Kwitansi Terakhir</h3><div id="kwitansiArea"></div><button class="btn2" onclick="window.print()">🖨️ Print Kwitansi</button></div>
+  <div class="box"><h3>📊 Laporan Bulanan</h3><div id="laporanBulan"></div></div>
+  <div class="box"><h3>🏆 Top 5 Rajin Bayar</h3><div id="topBayar"></div></div>
+  <div class="box"><h3>📈 Pengeluaran Terbesar</h3><div id="kategoriKeluar"></div></div>
+  <div class="box"><h3>🧾 Kwitansi Terakhir</h3><div id="kwitansiArea"></div><button class="btn2" onclick="window.print()">🖨️ Print Kwitansi</button></div>
 </div>
 
-<!-- ⚙️ ADMIN - HANYA BISA DIBUKA SETELAH PASSWORD -->
 <div id="tab-pengaturan" class="hidden">
-<div class="box" style="border:2px solid #0f4c81"><h3>🔐 Pengaturan Admin - SMK BINA ILMU <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:3px 8px;border-radius:20px">✅ TERBUKA SEBAGAI <span id="adminAktifLabel">ADMIN</span></span></h3><p style="font-size:12px;color:#64748b;margin-bottom:12px">Kamu sudah masuk sebagai admin. Di sini bisa ubah semua pengaturan.</p><label>🏫 Nama Sekolah</label><input type="text" id="setNamaKas" value="SMK BINA ILMU"><label>📝 Sub Judul</label><input type="text" id="setSubJudul" value="Uang Kas Sekolah"><label>👤 Nama Admin Utama</label><input type="text" id="setAdminNama" value="ADMIN"><label>🔑 Password Baru</label><input type="text" id="setPin" value="BINA ILMU"><label>🔑 Konfirmasi Password</label><input type="text" id="setPin2" value="BINA ILMU"><label>💰 Iuran / Bulan</label><input type="number" id="setIuran" value="10000"><label>🎯 Target Kas</label><input type="number" id="setTarget" value="1000000"><label>📲 WA Bendahara</label><input type="text" id="setWaAdmin" placeholder="62812xxxx"><label>📅 Jatuh Tempo Iuran (Tanggal)</label><input type="number" id="setJatuhTempo" value="10" min="1" max="31"><button class="btn" onclick="simpanPengaturan()">💾 SIMPAN ADMIN</button><button class="btn btn-red" onclick="keluarAdmin()">🔒 KELUAR DARI ADMIN</button></div>
-<div class="box"><h3>👥 Admin Tambahan</h3><label>Nama Admin</label><input type="text" id="adminBaruNama" placeholder="Bendahara 1"><label>Password</label><input type="text" id="adminBaruPass" placeholder="BENDAHARA1"><button class="btn btn-green" onclick="tambahAdmin()">➕ TAMBAH ADMIN</button><div id="listAdmin" style="margin-top:10px"></div></div>
-<div class="box"><h3>💾 Backup / Restore</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" onclick="backup()">⬇️ Backup JSON</button><label class="btn2">⬆️ Restore<input type="file" accept=".json" onchange="restore(event)" style="display:none"></label><button class="btn2" onclick="toggleAutoLock()">⏰ Auto-Kunci Admin: <span id="autoLockLabel">ON (5 Menit)</span></button><button class="btn2" style="color:#dc2626" onclick="hapusSemua()">🗑️ Hapus Semua Data</button></div><p style="font-size:12px;color:#64748b;margin-top:10px">Password Default: <b>BINA ILMU</b> • Admin auto-kunci setelah 5 menit tidak aktif, siswa tetap bisa lihat kas.</p></div>
+  <div class="box" style="border:2px solid #0f4c81"><h3>🔐 Pengaturan Admin - SMK BINA ILMU <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:3px 8px;border-radius:20px">✅ ADMIN: <span id="adminAktifLabel">ADMIN</span></span></h3><label>🏫 Nama Sekolah</label><input type="text" id="setNamaKas" value="SMK BINA ILMU"><label>📝 Sub Judul</label><input type="text" id="setSubJudul" value="Uang Kas Sekolah"><label>👤 Nama Admin Utama</label><input type="text" id="setAdminNama" value="ADMIN"><label>🔑 Password Admin Baru</label><input type="text" id="setPin" value="BINA ILMU"><label>🔑 Konfirmasi Password</label><input type="text" id="setPin2" value="BINA ILMU"><label>💰 Iuran / Bulan</label><input type="number" id="setIuran" value="10000"><label>🎯 Target Kas</label><input type="number" id="setTarget" value="1000000"><label>📲 WA Bendahara</label><input type="text" id="setWaAdmin" placeholder="62812xxxx"><label>📅 Jatuh Tempo (Tanggal)</label><input type="number" id="setJatuhTempo" value="10" min="1" max="31"><button class="btn" onclick="simpanPengaturan()">💾 SIMPAN ADMIN</button><button class="btn btn-red" onclick="keluarAdmin()">🔒 KELUAR DARI ADMIN</button></div>
+  <div class="box"><h3>👥 Admin Tambahan</h3><label>Nama Admin</label><input type="text" id="adminBaruNama" placeholder="Bendahara 1"><label>Password</label><input type="text" id="adminBaruPass" placeholder="BENDAHARA1"><button class="btn btn-green" onclick="tambahAdmin()">➕ TAMBAH ADMIN</button><div id="listAdmin" style="margin-top:10px"></div></div>
+  <div class="box"><h3>💾 Backup / Restore</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" onclick="backup()">⬇️ Backup</button><label class="btn2">⬆️ Restore<input type="file" accept=".json" onchange="restore(event)" style="display:none"></label><button class="btn2" style="color:#dc2626" onclick="hapusSemua()">🗑️ Hapus Semua Data</button></div><p style="font-size:12px;color:#64748b;margin-top:10px">Password Admin Default: <b>BINA ILMU</b></p></div>
 </div>
 
-<div class="nav no-print"><button class="active" onclick="showTab('home',this)"><span>🏠</span>Beranda</button><button onclick="showTab('anggota',this)"><span>👥</span>Anggota</button><button onclick="showTab('hutang',this)"><span>💳</span>Hutang</button><button onclick="showTab('tabungan',this)"><span>🏦</span>Tabungan</button><button onclick="mintaAdmin()"><span>⚙️🔒</span>Admin</button></div>
+<!-- NAV BAWAH - SEMUA BISA DIPENCET -->
+<div class="nav no-print">
+  <button id="nav-dashboard" class="active" onclick="showTab('dashboard',this)"><span>📊</span>Dashboard</button>
+  <button id="nav-home" onclick="showTab('home',this)"><span>🏠</span>Kas</button>
+  <button id="nav-anggota" onclick="showTab('anggota',this)"><span>👥</span>Anggota</button>
+  <button id="nav-hutang" onclick="showTab('hutang',this)"><span>💳</span>Hutang</button>
+  <button id="nav-tabungan" onclick="showTab('tabungan',this)"><span>🏦</span>Tabungan</button>
+  <button onclick="mintaAdmin()"><span>⚙️🔒</span>Admin</button>
+</div>
 
 <script>
 let data=JSON.parse(localStorage.getItem('kas_data')||'[]');
 let members=JSON.parse(localStorage.getItem('kas_members')||'[]');
+let users=JSON.parse(localStorage.getItem('kas_users')||'[]');
 let admins=JSON.parse(localStorage.getItem('kas_admins')||'[{"nama":"ADMIN","pass":"BINA ILMU"}]');
 let hutangs=JSON.parse(localStorage.getItem('kas_hutang')||'[]');
 let tabungans=JSON.parse(localStorage.getItem('kas_tabungan')||'[]');
 let pikets=JSON.parse(localStorage.getItem('kas_piket')||'[]');
-let setting=JSON.parse(localStorage.getItem('kas_setting')||'{"nama":"SMK BINA ILMU","sub":"Uang Kas Sekolah","adminNama":"ADMIN","iuran":10000,"target":1000000,"waAdmin":"","pin":"BINA ILMU","autoLock":true,"jatuhTempo":10}');
-if(!localStorage.getItem('kas_setting')){saveSetting()}
-let jenis='masuk',editId=null,currentAdmin='SISWA / UMUM',isAdmin=false,lastAdminActive=Date.now();
+let setting=JSON.parse(localStorage.getItem('kas_setting')||'{"nama":"SMK BINA ILMU","sub":"Uang Kas Sekolah","adminNama":"ADMIN","iuran":10000,"target":1000000,"waAdmin":"","pin":"BINA ILMU","jatuhTempo":10}');
+let jenis='masuk',editId=null,currentUser=null,isAdmin=false,modeLogin='daftar';
 document.getElementById('tanggal').valueAsDate=new Date(); document.getElementById('hutangTempo').valueAsDate=new Date(Date.now()+7*86400000);
 document.getElementById('tglNow').innerText=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 if(localStorage.getItem('kas_dark')=='1') document.body.classList.add('dark');
 function fmt(n){return 'Rp '+(Number(n||0)).toLocaleString('id-ID')}
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('kas_dark',document.body.classList.contains('dark')?'1':'0')}
-function saveSetting(){localStorage.setItem('kas_setting',JSON.stringify(setting));localStorage.setItem('kas_admins',JSON.stringify(admins));localStorage.setItem('kas_hutang',JSON.stringify(hutangs));localStorage.setItem('kas_tabungan',JSON.stringify(tabungans));localStorage.setItem('kas_piket',JSON.stringify(pikets));}
-// === LOGIKA BARU: PASSWORD HANYA BUAT ADMIN ===
-function mintaAdmin(){
-  if(isAdmin){ showTab('pengaturan'); return; }
-  document.getElementById('adminLock').style.display='flex';
-  setTimeout(()=>document.getElementById('pinInput').focus(),100);
+function saveAll(){localStorage.setItem('kas_data',JSON.stringify(data));localStorage.setItem('kas_members',JSON.stringify(members));localStorage.setItem('kas_users',JSON.stringify(users));localStorage.setItem('kas_admins',JSON.stringify(admins));localStorage.setItem('kas_setting',JSON.stringify(setting));localStorage.setItem('kas_hutang',JSON.stringify(hutangs));localStorage.setItem('kas_tabungan',JSON.stringify(tabungans));localStorage.setItem('kas_piket',JSON.stringify(pikets));}
+// === DAFTAR / LOGIN MURID ===
+function gantiModeLogin(m){modeLogin=m;document.getElementById('tabDaftarBtn').className=m=='daftar'?'btn':'btn btn-gray';document.getElementById('tabLoginBtn').className=m=='login'?'btn':'btn btn-gray';document.getElementById('labelKonfirm').style.display=m=='daftar'?'block':'none';document.getElementById('muridPass2').style.display=m=='daftar'?'block':'none';document.getElementById('btnMasukMurid').innerText=m=='daftar'?'✅ DAFTAR & MASUK':'🔑 LOGIN';document.getElementById('loginSub').innerHTML=m=='daftar'?'Daftar dulu pakai Nama Murid & Sandi kamu.':'Login pakai Nama & Sandi yang sudah didaftarkan.';updateInfoAkun();}
+function updateInfoAkun(){document.getElementById('infoAkun').innerHTML=users.length?`Akun yang sudah terdaftar di HP ini: <b>${users.map(u=>u.nama).join(', ')}</b><br>Klik LOGIN kalau namamu sudah ada di atas.`:'Belum ada akun di HP ini. Silakan Daftar dulu.';}
+updateInfoAkun();
+function prosesMurid(){
+  let nama=document.getElementById('muridNama').value.trim();
+  let kelas=document.getElementById('muridKelas').value;
+  let pass=document.getElementById('muridPass').value.trim();
+  let pass2=document.getElementById('muridPass2').value.trim();
+  if(!nama||!pass){alert('Isi Nama Murid & Sandi dulu!');return;}
+  if(pass.length<3){alert('Sandi minimal 3 karakter!');return;}
+  if(modeLogin=='daftar'){
+    if(pass!==pass2){alert('Sandi & Ulangi Sandi tidak sama!');return;}
+    if(users.find(u=>u.nama.toLowerCase()==nama.toLowerCase())){alert('Nama ini sudah terdaftar! Klik LOGIN saja.');gantiModeLogin('login');return;}
+    users.push({nama,kelas,pass}); saveAll();
+    // Auto jadi anggota juga
+    if(!members.find(m=>m.nama.toLowerCase()==nama.toLowerCase())){members.push({id:Date.now(),nama,wa:'',kelas}); saveAll();}
+    currentUser={nama,kelas,pass};
+    document.getElementById('loginPage').style.display='none';
+    alert('✅ Selamat datang '+nama+'! Kamu berhasil daftar.');
+    render();
+  } else {
+    let u=users.find(x=>x.nama.toLowerCase()==nama.toLowerCase() && x.pass==pass);
+    if(!u){alert('❌ Nama / Sandi salah! Cek lagi atau Daftar dulu.');return;}
+    currentUser=u;
+    document.getElementById('loginPage').style.display='none';
+    alert('✅ Halo '+u.nama+', berhasil login!');
+    render();
+  }
 }
-function tutupAdminLock(){ document.getElementById('adminLock').style.display='none'; }
-function cekPin(){
-  let v=document.getElementById('pinInput').value.trim();
-  let found=admins.find(a=>a.pass.toUpperCase()==v.toUpperCase());
-  if(v.toUpperCase()==setting.pin.toUpperCase()) found={nama:setting.adminNama,pass:setting.pin};
-  if(found){
-    isAdmin=true; currentAdmin=found.nama; lastAdminActive=Date.now();
-    document.getElementById('adminLock').style.display='none';
-    document.getElementById('pinInput').value='';
-    document.getElementById('loginSebagai').innerText='ADMIN - '+currentAdmin;
-    document.getElementById('adminAktifLabel').innerText=currentAdmin;
-    showTab('pengaturan');
-    alert('✅ Selamat datang Admin '+currentAdmin+'! Pengaturan Admin terbuka.');
-  } else alert('❌ Password salah! Password: BINA ILMU');
+function logoutMurid(){ if(confirm('Keluar dari akun '+ (currentUser?currentUser.nama:'') +'?')){currentUser=null;isAdmin=false;document.getElementById('loginPage').style.display='flex';gantiModeLogin('login');} }
+// === ADMIN ===
+function mintaAdmin(){ if(isAdmin){showTab('pengaturan',null);return;} document.getElementById('adminLock').style.display='flex'; setTimeout(()=>document.getElementById('pinInput').focus(),100); }
+function tutupAdminLock(){document.getElementById('adminLock').style.display='none';}
+function cekPinAdmin(){ let v=document.getElementById('pinInput').value.trim(); let found=admins.find(a=>a.pass.toUpperCase()==v.toUpperCase()); if(v.toUpperCase()==setting.pin.toUpperCase()) found={nama:setting.adminNama,pass:setting.pin}; if(found){isAdmin=true;document.getElementById('adminLock').style.display='none';document.getElementById('pinInput').value='';document.getElementById('adminAktifLabel').innerText=found.nama;showTab('pengaturan',null);alert('✅ Halo Admin '+found.nama);} else alert('❌ Password Admin salah! Password: BINA ILMU'); }
+function keluarAdmin(){isAdmin=false;showTab('dashboard',document.getElementById('btnTab-dashboard'));alert('🔒 Keluar dari Admin');}
+// === NAVIGASI - DIPERBAIKI BIAR SEMUA TOMBOL JALAN ===
+function showTab(id,el){
+  if(id=='pengaturan' && !isAdmin){ mintaAdmin(); return; }
+  let all=['dashboard','home','anggota','hutang','tabungan','laporan','pengaturan'];
+  all.forEach(t=>{
+    let e=document.getElementById('tab-'+t);
+    if(e) e.classList.toggle('hidden', t!==id);
+  });
+  // Update warna aktif di tabs atas & nav bawah
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  // Sinkron nav bawah
+  let navBtn=document.getElementById('nav-'+id);
+  if(navBtn) navBtn.classList.add('active');
+  let tabBtn=document.getElementById('btnTab-'+id);
+  if(tabBtn) tabBtn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id=='laporan') renderLaporan();
+  if(id=='anggota') renderAnggota();
+  if(id=='hutang') renderHutang();
+  if(id=='tabungan') renderTabungan();
+  if(id=='dashboard') renderDashboard();
+  if(id=='pengaturan') renderAdminList();
 }
-function keluarAdmin(){ isAdmin=false; currentAdmin='SISWA / UMUM'; document.getElementById('loginSebagai').innerText=currentAdmin; showTab('home'); alert('🔒 Keluar dari Admin. Siswa tetap bisa lihat kas tanpa password.'); }
-function toggleAutoLock(){setting.autoLock=!setting.autoLock;saveSetting();document.getElementById('autoLockLabel').innerText=setting.autoLock?'ON (5 Menit)':'OFF'}
-setInterval(()=>{ if(isAdmin && setting.autoLock && Date.now()-lastAdminActive>5*60*1000){ isAdmin=false; currentAdmin='SISWA / UMUM'; document.getElementById('loginSebagai').innerText=currentAdmin; showTab('home'); alert('🔒 Admin auto-kunci setelah 5 menit tidak aktif'); } },10000);
-document.addEventListener('click',()=>{ if(isAdmin) lastAdminActive=Date.now(); });
-function showTab(id,el){ if(id=='pengaturan' && !isAdmin){ mintaAdmin(); return; } ['home','anggota','hutang','tabungan','laporan','pengaturan'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!=id));document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');if(id=='laporan')renderLaporan();if(id=='anggota')renderAnggota();if(id=='hutang')renderHutang();if(id=='tabungan')renderTabungan();if(id=='pengaturan')renderAdminList();}
 function setJenis(j){jenis=j;document.getElementById('btnMasuk').className=j=='masuk'?'active-masuk':'';document.getElementById('btnKeluar').className=j=='keluar'?'active-keluar':''}setJenis('masuk');
-function simpanPengaturan(){ if(!isAdmin){alert('Harus login Admin dulu!');return} let p1=document.getElementById('setPin').value.trim();let p2=document.getElementById('setPin2').value.trim();if(p1!==p2){alert('Password tidak sama!');return}setting.nama=document.getElementById('setNamaKas').value||'SMK BINA ILMU';setting.sub=document.getElementById('setSubJudul').value;setting.adminNama=document.getElementById('setAdminNama').value||'ADMIN';setting.pin=p1;setting.iuran=Number(document.getElementById('setIuran').value)||10000;setting.target=Number(document.getElementById('setTarget').value)||1000000;setting.waAdmin=document.getElementById('setWaAdmin').value;setting.jatuhTempo=Number(document.getElementById('setJatuhTempo').value)||10;admins[0]={nama:setting.adminNama,pass:setting.pin};saveSetting();alert('✅ Admin tersimpan! Password baru: '+p1);render();}
-function tambahAdmin(){if(!isAdmin){alert('Login Admin dulu!');return}let n=document.getElementById('adminBaruNama').value.trim();let p=document.getElementById('adminBaruPass').value.trim();if(!n||!p){alert('Isi nama & password!');return}admins.push({nama:n,pass:p});saveSetting();document.getElementById('adminBaruNama').value='';document.getElementById('adminBaruPass').value='';renderAdminList();alert('✅ Admin ditambah');}
-function hapusAdmin(i){if(!isAdmin)return;if(i==0){alert('Admin utama tidak bisa dihapus');return}if(confirm('Hapus?')){admins.splice(i,1);saveSetting();renderAdminList();}}
-function renderAdminList(){document.getElementById('listAdmin').innerHTML=admins.map((a,i)=>`<div style="border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between"><div><b>👤 ${a.nama}</b><br><small>Pass: ${a.pass} ${i==0?'(Utama)':''}</small></div><button class="btn2" style="color:#dc2626" onclick="hapusAdmin(${i})">Hapus</button></div>`).join('')}
-function cepatBayar(){document.getElementById('nominal').value=setting.iuran;document.getElementById('kategori').value='Iuran Kas';setJenis('masuk');alert('Nominal jadi '+fmt(setting.iuran));}
-function simpan(){let nom=Number(document.getElementById('nominal').value);let nama=document.getElementById('nama').value.trim();if(!nom||!nama){alert('Isi nominal & nama!');return}let t={id:editId||Date.now(),jenis,nominal:nom,kategori:document.getElementById('kategori').value,tanggal:document.getElementById('tanggal').value,nama,kelas:document.getElementById('kelas').value,metode:document.getElementById('metode').value,catatan:document.getElementById('catatan').value,oleh:currentAdmin};if(editId){data=data.map(d=>d.id==editId?t:d);editId=null}else data.unshift(t);localStorage.setItem('kas_data',JSON.stringify(data));document.getElementById('nominal').value='';document.getElementById('nama').value='';document.getElementById('catatan').value='';alert('✅ Tersimpan oleh '+currentAdmin);render();}
-function hapus(id){if(confirm('Hapus?')){data=data.filter(d=>d.id!=id);localStorage.setItem('kas_data',JSON.stringify(data));render();}}
-function edit(id){let d=data.find(x=>x.id==id);if(!d)return;editId=id;setJenis(d.jenis);document.getElementById('nominal').value=d.nominal;document.getElementById('kategori').value=d.kategori;document.getElementById('tanggal').value=d.tanggal;document.getElementById('nama').value=d.nama;document.getElementById('catatan').value=d.catatan||'';showTab('home');window.scrollTo({top:0,behavior:'smooth'});}
-function hapusSemua(){if(!isAdmin){alert('Hanya Admin!');return}if(confirm('Hapus SEMUA?')){data=[];hutangs=[];tabungans=[];localStorage.setItem('kas_data','[]');saveSetting();render();}}
+function simpanPengaturan(){if(!isAdmin){alert('Login Admin dulu!');return}let p1=document.getElementById('setPin').value.trim();let p2=document.getElementById('setPin2').value.trim();if(p1!==p2){alert('Password tidak sama!');return}setting.nama=document.getElementById('setNamaKas').value||'SMK BINA ILMU';setting.sub=document.getElementById('setSubJudul').value;setting.adminNama=document.getElementById('setAdminNama').value||'ADMIN';setting.pin=p1;setting.iuran=Number(document.getElementById('setIuran').value)||10000;setting.target=Number(document.getElementById('setTarget').value)||1000000;setting.waAdmin=document.getElementById('setWaAdmin').value;setting.jatuhTempo=Number(document.getElementById('setJatuhTempo').value)||10;admins[0]={nama:setting.adminNama,pass:setting.pin};saveAll();alert('✅ Admin tersimpan! Password: '+p1);render();}
+function tambahAdmin(){if(!isAdmin){alert('Login Admin dulu!');return}let n=document.getElementById('adminBaruNama').value.trim();let p=document.getElementById('adminBaruPass').value.trim();if(!n||!p){alert('Isi nama & password!');return}admins.push({nama:n,pass:p});saveAll();document.getElementById('adminBaruNama').value='';document.getElementById('adminBaruPass').value='';renderAdminList();alert('✅ Admin ditambah');}
+function hapusAdmin(i){if(i==0){alert('Admin utama tidak bisa dihapus');return}if(confirm('Hapus?')){admins.splice(i,1);saveAll();renderAdminList();}}
+function renderAdminList(){let el=document.getElementById('listAdmin');if(!el)return;el.innerHTML=admins.map((a,i)=>`<div style="border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between"><div><b>👤 ${a.nama}</b><br><small>Pass: ${a.pass} ${i==0?'(Utama)':''}</small></div><button class="btn2" style="color:#dc2626" onclick="hapusAdmin(${i})">Hapus</button></div>`).join('')}
+function cepatBayar(){ document.getElementById('nominal').value=setting.iuran; document.getElementById('kategori').value='Iuran Kas'; document.getElementById('nama').value=currentUser?currentUser.nama:''; document.getElementById('kelas').value=currentUser?currentUser.kelas:'X TKJ'; setJenis('masuk'); showTab('home',document.getElementById('btnTab-home')); alert('Nominal jadi '+fmt(setting.iuran)+' atas nama '+(currentUser?currentUser.nama:'')+'. Tinggal tekan SIMPAN!'); }
+function simpan(){let nom=Number(document.getElementById('nominal').value);let nama=document.getElementById('nama').value.trim();if(!nom||!nama){alert('Isi nominal & nama!');return}let t={id:editId||Date.now(),jenis,nominal:nom,kategori:document.getElementById('kategori').value,tanggal:document.getElementById('tanggal').value,nama,kelas:document.getElementById('kelas').value,metode:document.getElementById('metode').value,catatan:document.getElementById('catatan').value,oleh:currentUser?currentUser.nama:'-'};if(editId){data=data.map(d=>d.id==editId?t:d);editId=null}else data.unshift(t);saveAll();document.getElementById('nominal').value='';document.getElementById('nama').value='';document.getElementById('catatan').value='';alert('✅ Tersimpan oleh '+(currentUser?currentUser.nama:''));render();}
+function hapus(id){if(confirm('Hapus transaksi ini?')){data=data.filter(d=>d.id!=id);saveAll();render();}}
+function edit(id){let d=data.find(x=>x.id==id);if(!d)return;editId=id;setJenis(d.jenis);document.getElementById('nominal').value=d.nominal;document.getElementById('kategori').value=d.kategori;document.getElementById('tanggal').value=d.tanggal;document.getElementById('nama').value=d.nama;document.getElementById('catatan').value=d.catatan||'';showTab('home',document.getElementById('btnTab-home'));}
+function hapusSemua(){if(!isAdmin){alert('Hanya Admin!');return}if(confirm('Hapus SEMUA data?')){data=[];hutangs=[];tabungans=[];saveAll();render();}}
 function exportCSV(){let csv='Tanggal,Nama,Kelas,Kategori,Jenis,Nominal,Metode,Catatan,Oleh\n';data.forEach(d=>csv+=`${d.tanggal},"${d.nama}","${d.kelas||''}","${d.kategori}",${d.jenis},${d.nominal},"${d.metode}","${d.catatan||''}","${d.oleh||''}"\n`);let a=document.createElement('a');a.href='data:text/csv;charset=utf-8,[STRIPPED] a.download='kas-SMK-BINA-ILMU.csv';a.click();}
-function kirimRekapWA(){let m=data.filter(d=>d.jenis=='masuk').reduce((a,b)=>a+b.nominal,0);let k=data.filter(d=>d.jenis=='keluar').reduce((a,b)=>a+b.nominal,0);let teks=`*REKAP KAS - ${setting.nama}*%0ASaldo: ${fmt(m-k)}%0AMasuk: ${fmt(m)}%0AKeluar: ${fmt(k)}%0AAdmin: ${currentAdmin}`;window.open(`https://wa.me/${setting.waAdmin||''}?text=${teks}`,'_blank');}
-function tambahAnggota(){let n=document.getElementById('namaAnggota').value.trim();let wa=document.getElementById('waAnggota').value.trim();if(!n){alert('Isi nama!');return}members.push({id:Date.now(),nama:n,wa,kelas:document.getElementById('kelasAnggota').value});localStorage.setItem('kas_members',JSON.stringify(members));document.getElementById('namaAnggota').value='';renderAnggota();render();alert('✅ Anggota ditambah');}
-function hapusAnggota(id){if(confirm('Hapus anggota?')){members=members.filter(m=>m.id!=id);localStorage.setItem('kas_members',JSON.stringify(members));renderAnggota();render();}}
-function nagih(nama,wa){let bln=document.getElementById('bulanAnggota').value||new Date().toISOString().slice(0,7);let teks=`Halo ${nama} 👋%0AIuran kas ${setting.nama} bulan ${bln} ${fmt(setting.iuran)} belum dibayar, jatuh tempo tgl ${setting.jatuhTempo} ya. Makasih! 🙏 - ${currentAdmin}`;window.open(`https://wa.me/${wa}?text=${teks}`,'_blank');}
+function kirimRekapWA(){let m=data.filter(d=>d.jenis=='masuk').reduce((a,b)=>a+b.nominal,0);let k=data.filter(d=>d.jenis=='keluar').reduce((a,b)=>a+b.nominal,0);let teks=`*REKAP KAS - ${setting.nama}*%0ASaldo: ${fmt(m-k)}%0AMasuk: ${fmt(m)}%0AKeluar: ${fmt(k)}%0AOleh: ${currentUser?currentUser.nama:''}`;window.open(`https://wa.me/${setting.waAdmin||''}?text=${teks}`,'_blank');}
+function tambahAnggota(){let n=document.getElementById('namaAnggota').value.trim();let wa=document.getElementById('waAnggota').value.trim();if(!n){alert('Isi nama!');return}members.push({id:Date.now(),nama:n,wa,kelas:document.getElementById('kelasAnggota').value});saveAll();document.getElementById('namaAnggota').value='';renderAnggota();render();alert('✅ Anggota ditambah');}
+function hapusAnggota(id){if(confirm('Hapus anggota?')){members=members.filter(m=>m.id!=id);saveAll();renderAnggota();render();}}
+function nagih(nama,wa){let bln=document.getElementById('bulanAnggota').value||new Date().toISOString().slice(0,7);let teks=`Halo ${nama} 👋%0AIuran kas ${setting.nama} bulan ${bln} ${fmt(setting.iuran)} belum dibayar, jatuh tempo tgl ${setting.jatuhTempo} ya. Makasih! 🙏 - ${currentUser?currentUser.nama:''}`;window.open(`https://wa.me/${wa}?text=${teks}`,'_blank');}
 function nagihSemua(){let bln=document.getElementById('bulanAnggota').value||new Date().toISOString().slice(0,7);let belum=members.filter(m=>!data.some(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln));if(!belum.length){alert('Semua lunas! 🎉');return}if(confirm(`Nagih ${belum.length} orang?`)){belum.forEach((m,i)=>setTimeout(()=>{if(m.wa)nagih(m.nama,m.wa)},i*800));}}
-function tambahHutang(){let n=document.getElementById('hutangNama').value.trim();let nom=Number(document.getElementById('hutangNominal').value);if(!n||!nom){alert('Isi nama & nominal!');return}hutangs.push({id:Date.now(),nama:n,nominal:nom,tempo:document.getElementById('hutangTempo').value,alasan:document.getElementById('hutangAlasan').value,lunas:false,oleh:currentAdmin});saveSetting();document.getElementById('hutangNama').value='';document.getElementById('hutangNominal').value='';document.getElementById('hutangAlasan').value='';renderHutang();render();alert('✅ Hutang dicatat');}
-function lunasHutang(id){let h=hutangs.find(x=>x.id==id);if(!h)return;if(confirm(`Tandai lunas? Uang ${fmt(h.nominal)} kembali ke kas.`)){h.lunas=true;data.unshift({id:Date.now(),jenis:'masuk',nominal:h.nominal,kategori:'Bayar Hutang',tanggal:new Date().toISOString().slice(0,10),nama:h.nama+' - Bayar Hutang',kelas:'',metode:'Cash',catatan:'Pelunasan hutang',oleh:currentAdmin});localStorage.setItem('kas_data',JSON.stringify(data));saveSetting();renderHutang();render();}}
-function hapusHutang(id){if(confirm('Hapus hutang?')){hutangs=hutangs.filter(h=>h.id!=id);saveSetting();renderHutang();render();}}
-function renderHutang(){let html='';if(!hutangs.length)html='<div class="empty">Tidak ada hutang. Aman! 🎉</div>';hutangs.forEach(x=>{let jatuh=new Date(x.tempo)<new Date()&&!x.lunas;html+=`<div class="member"><div style="display:flex;justify-content:space-between"><div><b>💳 ${x.nama}</b> <span class="pill ${x.lunas?'pill-ok':'pill-warn'}">${x.lunas?'✅ LUNAS':jatuh?'⚠️ LEWAT TEMPO':'⏳ BELUM LUNAS'}</span><br><small>${fmt(x.nominal)} • Tempo: ${x.tempo} • ${x.alasan||''}</small></div></div><div style="display:flex;gap:6px;margin-top:8px">${!x.lunas?`<button class="btn2" style="color:#16a34a" onclick="lunasHutang(${x.id})">✅ Lunas</button>`:''}<button class="btn2" onclick="hapusHutang(${x.id})">🗑️</button></div></div>`});document.getElementById('listHutang').innerHTML=html;}
-function tabunganAction(){let nama=document.getElementById('tabNama').value;let nom=Number(document.getElementById('tabNominal').value);let j=document.getElementById('tabJenis').value;if(!nama||!nom){alert('Pilih siswa & nominal!');return}tabungans.push({id:Date.now(),nama,nominal:j=='setor'?nom:-nom,tanggal:new Date().toISOString().slice(0,10),jenis:j,oleh:currentAdmin});saveSetting();document.getElementById('tabNominal').value='';renderTabungan();render();alert(`✅ ${j=='setor'?'Setor':'Tarik'} ${nama} ${fmt(nom)}`);}
+function tambahHutang(){let n=document.getElementById('hutangNama').value.trim();let nom=Number(document.getElementById('hutangNominal').value);if(!n||!nom){alert('Isi nama & nominal!');return}hutangs.push({id:Date.now(),nama:n,nominal:nom,tempo:document.getElementById('hutangTempo').value,alasan:document.getElementById('hutangAlasan').value,lunas:false,oleh:currentUser?currentUser.nama:''});saveAll();document.getElementById('hutangNama').value='';document.getElementById('hutangNominal').value='';document.getElementById('hutangAlasan').value='';renderHutang();render();alert('✅ Hutang dicatat');}
+function lunasHutang(id){let h=hutangs.find(x=>x.id==id);if(!h)return;if(confirm(`Tandai lunas? Uang ${fmt(h.nominal)} kembali ke kas.`)){h.lunas=true;data.unshift({id:Date.now(),jenis:'masuk',nominal:h.nominal,kategori:'Bayar Hutang',tanggal:new Date().toISOString().slice(0,10),nama:h.nama+' - Bayar Hutang',kelas:'',metode:'Cash',catatan:'Pelunasan hutang',oleh:currentUser?currentUser.nama:''});saveAll();renderHutang();render();}}
+function hapusHutang(id){if(confirm('Hapus hutang?')){hutangs=hutangs.filter(h=>h.id!=id);saveAll();renderHutang();render();}}
+function renderHutang(){let el=document.getElementById('listHutang');if(!el)return;let html='';if(!hutangs.length)html='<div class="empty">Tidak ada hutang. Aman! 🎉</div>';hutangs.forEach(x=>{let jatuh=new Date(x.tempo)<new Date()&&!x.lunas;html+=`<div class="member"><div style="display:flex;justify-content:space-between"><div><b>💳 ${x.nama}</b> <span class="pill ${x.lunas?'pill-ok':'pill-warn'}">${x.lunas?'✅ LUNAS':jatuh?'⚠️ LEWAT TEMPO':'⏳ BELUM LUNAS'}</span><br><small>${fmt(x.nominal)} • Tempo: ${x.tempo} • ${x.alasan||''}</small></div></div><div style="display:flex;gap:6px;margin-top:8px">${!x.lunas?`<button class="btn2" style="color:#16a34a" onclick="lunasHutang(${x.id})">✅ Lunas</button>`:''}<button class="btn2" onclick="hapusHutang(${x.id})">🗑️</button></div></div>`});el.innerHTML=html;}
+function tabunganAction(){let nama=document.getElementById('tabNama').value;let nom=Number(document.getElementById('tabNominal').value);let j=document.getElementById('tabJenis').value;if(!nama||!nom){alert('Pilih siswa & nominal!');return}tabungans.push({id:Date.now(),nama,nominal:j=='setor'?nom:-nom,tanggal:new Date().toISOString().slice(0,10),jenis:j,oleh:currentUser?currentUser.nama:''});saveAll();document.getElementById('tabNominal').value='';renderTabungan();render();alert(`✅ ${j=='setor'?'Setor':'Tarik'} ${nama} ${fmt(nom)}`);}
 function renderTabungan(){let per={};tabungans.forEach(t=>per[t.nama]=(per[t.nama]||0)+t.nominal);let html='';if(!Object.keys(per).length)html='<div class="empty">Belum ada tabungan.</div>';Object.entries(per).sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{html+=`<div class="member" style="display:flex;justify-content:space-between"><div><b>👤 ${n}</b><br><small>${tabungans.filter(t=>t.nama==n).length} transaksi</small></div><b style="color:#0f4c81">${fmt(v)}</b></div>`});document.getElementById('listTabungan').innerHTML=html;}
-function tambahPiket(){let h=document.getElementById('piketHari').value;let n=document.getElementById('piketNama').value.trim();let t=document.getElementById('piketTugas').value;if(!n){alert('Isi nama piket!');return}pikets.push({id:Date.now(),hari:h,nama:n,tugas:t});saveSetting();document.getElementById('piketNama').value='';document.getElementById('piketTugas').value='';renderPiket();}
-function hapusPiket(id){pikets=pikets.filter(p=>p.id!=id);saveSetting();renderPiket();}
-function renderPiket(){document.getElementById('listPiket').innerHTML=pikets.length?pikets.map(p=>`<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px"><div><b>${p.hari} - ${p.nama}</b><br><small>${p.tugas||''}</small></div><span style="cursor:pointer" onclick="hapusPiket(${p.id})">🗑️</span></div>`).join(''):'<div class="empty">Belum ada jadwal piket</div>';}
-function backup(){if(!isAdmin){alert('Hanya Admin bisa backup!');return}let all={data,members,setting,admins,hutangs,tabungans,pikets};let a=document.createElement('a');a.href='data:text/json;charset=utf-8,[STRIPPED] a.download='backup-kas-SMK-BINA-ILMU.json';a.click();}
-function restore(e){if(!isAdmin){alert('Hanya Admin!');return}let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let j=JSON.parse(r.result);data=j.data||[];members=j.members||[];setting=j.setting||setting;admins=j.admins||admins;hutangs=j.hutangs||[];tabungans=j.tabungans||[];pikets=j.pikets||[];localStorage.setItem('kas_data',JSON.stringify(data));localStorage.setItem('kas_members',JSON.stringify(members));saveSetting();render();alert('✅ Restore berhasil');}catch(err){alert('File tidak valid')}};r.readAsText(f);}
-function buatKwitansi(d){return `<div class="kwitansi"><h2>🏫 ${setting.nama}</h2><p style="text-align:center;font-size:12px">KWITANSI PEMBAYARAN KAS<br>No: KW-${d.id}</p><hr style="margin:10px 0"><table style="width:100%;font-size:14px;line-height:2"><tr><td>Telah diterima dari</td><td><b>${d.nama}</b></td></tr><tr><td>Untuk pembayaran</td><td>${d.kategori} - ${d.kelas||''}</td></tr><tr><td>Jumlah</td><td><b>${fmt(d.nominal)}</b></td></tr><tr><td>Tanggal</td><td>${d.tanggal}</td></tr><tr><td>Metode</td><td>${d.metode}</td></tr><tr><td>Admin</td><td>${d.oleh||'ADMIN'}</td></tr></table><br><div style="display:flex;justify-content:space-between"><span>Yang Menerima,<br><br><br><b>${d.oleh||'ADMIN'}</b></span><span>Yang Membayar,<br><br><br><b>${d.nama}</b></span></div><p style="text-align:center;font-size:11px;margin-top:12px">Terima kasih • SMK BINA ILMU</p></div>`}
-function render(){
-document.getElementById('judulSekolah').innerText=setting.nama;document.getElementById('namaKas').innerText=setting.sub;document.getElementById('setNamaKas').value=setting.nama;document.getElementById('setSubJudul').value=setting.sub;document.getElementById('setAdminNama').value=setting.adminNama;document.getElementById('setPin').value=setting.pin;document.getElementById('setPin2').value=setting.pin;document.getElementById('setIuran').value=setting.iuran;document.getElementById('setTarget').value=setting.target;document.getElementById('setWaAdmin').value=setting.waAdmin;document.getElementById('setJatuhTempo').value=setting.jatuhTempo||10;document.getElementById('iuranLabel').innerText=fmt(setting.iuran);document.getElementById('autoLockLabel').innerText=setting.autoLock?'ON (5 Menit)':'OFF';
-let masuk=data.filter(d=>d.jenis=='masuk').reduce((a,b)=>a+b.nominal,0);let keluar=data.filter(d=>d.jenis=='keluar').reduce((a,b)=>a+b.nominal,0);let saldo=masuk-keluar;let hutangAktif=hutangs.filter(h=>!h.lunas).reduce((a,b)=>a+b.nominal,0);let totalTab=tabungans.reduce((a,b)=>a+b.nominal,0);
-document.getElementById('saldo').innerText=fmt(saldo);document.getElementById('totalMasuk').innerText=fmt(masuk);document.getElementById('totalKeluar').innerText=fmt(keluar);document.getElementById('totalTabungan').innerText=fmt(totalTab);document.getElementById('totalHutang').innerText=fmt(hutangAktif);document.getElementById('totalTabunganHead').innerText=fmt(totalTab);document.getElementById('totalHutangHead').innerText=fmt(hutangAktif);
-let persenTarget=Math.min(100,Math.max(0,Math.round(saldo/setting.target*100)));document.getElementById('targetLabel').innerText=fmt(setting.target);document.getElementById('targetPersen').innerText=persenTarget+'%';document.getElementById('targetBar').style.width=persenTarget+'%';document.getElementById('targetSisa').innerText=saldo>=setting.target?'🎉 Target tercapai!':'Sisa '+fmt(setting.target-saldo)+' lagi';
-let sel=document.getElementById('namaSelect');sel.innerHTML='<option value="">-- Pilih Anggota --</option>'+members.map(m=>`<option>${m.nama}</option>`).join('');let tabSel=document.getElementById('tabNama');tabSel.innerHTML='<option value="">-- Pilih Siswa --</option>'+members.map(m=>`<option>${m.nama}</option>`).join('');
-let bln=new Date().toISOString().slice(0,7);let bulanSet=new Set(data.map(d=>d.tanggal.slice(0,7)));bulanSet.add(bln);let ba=document.getElementById('bulanAnggota');ba.innerHTML=[...bulanSet].sort().reverse().map(b=>`<option value="${b}" ${b==bln?'selected':''}>${b}</option>`).join('');
-let cari=(document.getElementById('cari').value||'').toLowerCase();let fj=document.getElementById('filterJenis').value;let fb=document.getElementById('filterBulan').value;let filtered=data.filter(d=>{if(cari&&!d.nama.toLowerCase().includes(cari)&&!(d.kelas||'').toLowerCase().includes(cari))return false;if(fj!='semua'&&d.jenis!=fj)return false;if(fb&&d.tanggal.slice(0,7)!=fb)return false;return true;});
-let total=masuk+keluar||1;document.getElementById('persen').innerText=Math.round(keluar/total*100)+'% Keluar';
-let html='';if(!filtered.length)html='<div class="empty">Belum ada transaksi.</div>';filtered.forEach(d=>{let emoji=d.kategori.includes('Iuran')?'💰':d.jenis=='masuk'?'🟢':'🔴';html+=`<div class="item"><div class="item-left"><div class="icon ${d.jenis=='masuk'?'bg-in':'bg-out'}">${emoji}</div><div><b>${d.nama}</b><br><small>${d.tanggal} • ${d.kelas||''} • ${d.kategori} • Oleh: ${d.oleh||''}</small></div></div><div><div class="amt ${d.jenis=='masuk'?'masuk':'keluar'}">${d.jenis=='masuk'?'+':'-'}${fmt(d.nominal)}</div><div style="text-align:right"><span class="aksi" title="Kwitansi" onclick="document.getElementById('kwitansiArea').innerHTML=buatKwitansi(${JSON.stringify(d).replace(/"/g,'&quot;')});showTab('laporan');window.scrollTo({top:0,behavior:'smooth'})">🧾</span><span class="aksi" onclick="edit(${d.id})">✏️</span><span class="aksi" onclick="hapus(${d.id})">🗑️</span></div></div></div>`});
-document.getElementById('list').innerHTML=html;renderAnggota();renderHutang();renderTabungan();renderPiket();renderAdminList();
+function tambahPiket(){let h=document.getElementById('piketHari').value;let n=document.getElementById('piketNama').value.trim();let t=document.getElementById('piketTugas').value;if(!n){alert('Isi nama piket!');return}pikets.push({id:Date.now(),hari:h,nama:n,tugas:t});saveAll();document.getElementById('piketNama').value='';document.getElementById('piketTugas').value='';renderPiket();}
+function hapusPiket(id){pikets=pikets.filter(p=>p.id!=id);saveAll();renderPiket();}
+function renderPiket(){let el=document.getElementById('listPiket');if(!el)return;el.innerHTML=pikets.length?pikets.map(p=>`<div style="display:flex;justify-content:space-between;padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px"><div><b>${p.hari} - ${p.nama}</b><br><small>${p.tugas||''}</small></div><span style="cursor:pointer" onclick="hapusPiket(${p.id})">🗑️</span></div>`).join(''):'<div class="empty">Belum ada jadwal piket</div>';}
+function backup(){if(!isAdmin){alert('Hanya Admin bisa backup! Login Admin dulu.');return}let all={data,members,users,setting,admins,hutangs,tabungans,pikets};let a=document.createElement('a');a.href='data:text/json;charset=utf-8,[STRIPPED] a.download='backup-kas-SMK-BINA-ILMU.json';a.click();}
+function restore(e){if(!isAdmin){alert('Hanya Admin!');return}let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let j=JSON.parse(r.result);data=j.data||[];members=j.members||[];users=j.users||users;setting=j.setting||setting;admins=j.admins||admins;hutangs=j.hutangs||[];tabungans=j.tabungans||[];pikets=j.pikets||[];saveAll();render();alert('✅ Restore berhasil');}catch(err){alert('File tidak valid')}};r.readAsText(f);}
+function buatKwitansi(d){return `<div class="kwitansi"><h2>🏫 ${setting.nama}</h2><p style="text-align:center;font-size:12px">KWITANSI PEMBAYARAN KAS<br>No: KW-${d.id}</p><hr style="margin:10px 0"><table style="width:100%;font-size:14px;line-height:2"><tr><td>Telah diterima dari</td><td><b>${d.nama}</b></td></tr><tr><td>Untuk pembayaran</td><td>${d.kategori} - ${d.kelas||''}</td></tr><tr><td>Jumlah</td><td><b>${fmt(d.nominal)}</b></td></tr><tr><td>Tanggal</td><td>${d.tanggal}</td></tr><tr><td>Metode</td><td>${d.metode}</td></tr><tr><td>Admin</td><td>${d.oleh||''}</td></tr></table><br><div style="display:flex;justify-content:space-between"><span>Yang Menerima,<br><br><br><b>${d.oleh||''}</b></span><span>Yang Membayar,<br><br><br><b>${d.nama}</b></span></div><p style="text-align:center;font-size:11px;margin-top:12px">Terima kasih • SMK BINA ILMU</p></div>`}
+function renderDashboard(){
+  if(!currentUser) return;
+  document.getElementById('namaHalo').innerText=currentUser.nama;
+  let bln=new Date().toISOString().slice(0,7);
+  let bayarSaya=data.filter(d=>d.nama.toLowerCase().includes(currentUser.nama.toLowerCase())&&d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);
+  document.getElementById('statusSaya').innerHTML= bayarSaya>=setting.iuran ? '✅ <span style="color:#16a34a">LUNAS bulan ini</span>' : '❌ <span style="color:#dc2626">BELUM BAYAR - '+fmt(setting.iuran-bayarSaya)+' lagi</span>';
+  let tabSaya=tabungans.filter(t=>t.nama.toLowerCase()==currentUser.nama.toLowerCase()).reduce((a,b)=>a+b.nominal,0);
+  document.getElementById('tabunganSaya').innerText=fmt(tabSaya);
+  document.getElementById('jatuhTempoDash').innerText=setting.jatuhTempo;
+  let bm=data.filter(d=>d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);
+  let bk=data.filter(d=>d.jenis=='keluar'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);
+  document.getElementById('ringkasanDash').innerHTML=`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>📈 Masuk bulan ini</span><b style="color:#16a34a">${fmt(bm)}</b></div><div style="display:flex;justify-content:space-between;padding:8px 0"><span>📉 Keluar bulan ini</span><b style="color:#dc2626">${fmt(bk)}</b></div><div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #eee"><span>💰 Net bulan ini</span><b>${fmt(bm-bk)}</b></div>`;
+  let per={};data.filter(d=>d.jenis=='masuk').forEach(d=>{let k=d.nama.split(' - ')[0];per[k]=(per[k]||0)+d.nominal;});
+  let sorted=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('topDash').innerHTML=sorted.length?sorted.map(([n,v],i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${i==0?'🥇':i==1?'🥈':i==2?'🥉':'👤'} ${n}</span><b>${fmt(v)}</b></div>`).join(''):'Belum ada data';
+  let last=data.slice(0,5);
+  document.getElementById('terakhirDash').innerHTML=last.length?last.map(d=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9"><span>${d.jenis=='masuk'?'🟢':'🔴'} ${d.nama} <small style="color:#94a3b8">• ${d.tanggal}</small></span><b class="${d.jenis=='masuk'?'masuk':'keluar'}">${d.jenis=='masuk'?'+':'-'}${fmt(d.nominal)}</b></div>`).join(''):'Belum ada transaksi';
 }
-function renderAnggota(){let bln=document.getElementById('bulanAnggota')?.value||new Date().toISOString().slice(0,7);let html='';if(!members.length)html='<div class="empty">Belum ada anggota.</div>';members.forEach(m=>{let bayar=data.filter(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);let totalBayar=data.filter(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk').reduce((a,b)=>a+b.nominal,0);let bintang='⭐'.repeat(Math.min(5,Math.floor(totalBayar/setting.iuran)));let lunas=bayar>=setting.iuran;let tab=tabungans.filter(t=>t.nama==m.nama).reduce((a,b)=>a+b.nominal,0);html+=`<div class="member"><div style="display:flex;justify-content:space-between"><div><b>👤 ${m.nama}</b> <small>• ${m.kelas||''} • ${bintang}</small><br><small>${m.wa||''} • Bayar bulan ini: ${fmt(bayar)} / ${fmt(setting.iuran)} • Tabungan: ${fmt(tab)}</small></div><span class="pill ${lunas?'pill-ok':'pill-no'}">${lunas?'✅ LUNAS':'❌ BELUM'}</span></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn2" onclick="nagih('${m.nama}','${m.wa}')">📲 Nagih</button><button class="btn2" onclick="document.getElementById('tabNama').value='${m.nama}';showTab('tabungan')">🏦 Tabungan</button><button class="btn2" onclick="hapusAnggota(${m.id})">🗑️</button></div></div>`});document.getElementById('listAnggota').innerHTML=html;let perKelas={};members.forEach(m=>{let bayar=data.filter(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);if(!perKelas[m.kelas])perKelas[m.kelas]={bayar:0,jml:0,lunas:0};perKelas[m.kelas].bayar+=bayar;perKelas[m.kelas].jml++;if(bayar>=setting.iuran)perKelas[m.kelas].lunas++;});document.getElementById('rekapKelas').innerHTML=Object.keys(perKelas).length?Object.entries(perKelas).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><b>${k}</b><span>${v.lunas}/${v.jml} lunas • ${fmt(v.bayar)}</span></div>`).join(''):'Belum ada data kelas';}
-function renderLaporan(){let months={};data.forEach(d=>{let m=d.tanggal.slice(0,7);if(!months[m])months[m]={masuk:0,keluar:0};months[m][d.jenis]+=d.nominal;});let html='';Object.keys(months).sort().reverse().forEach(m=>{html+=`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee"><b>${m}</b><span><span style="color:#16a34a">+${fmt(months[m].masuk)}</span> | <span style="color:#dc2626">-${fmt(months[m].keluar)}</span> | <b>Net ${fmt(months[m].masuk-months[m].keluar)}</b></span></div>`});document.getElementById('laporanBulan').innerHTML=html||'Belum ada data';let per={};data.filter(d=>d.jenis=='masuk').forEach(d=>{let key=d.nama.split(' - ')[0];per[key]=(per[key]||0)+d.nominal;});let sorted=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('topBayar').innerHTML=sorted.length?sorted.map(([n,v],i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${i==0?'🥇':i==1?'🥈':i==2?'🥉':'👤'} ${n} ${'⭐'.repeat(Math.min(5,Math.floor(v/setting.iuran)))}</span><b>${fmt(v)}</b></div>`).join(''):'Belum ada data';let kat={};data.filter(d=>d.jenis=='keluar').forEach(d=>{kat[d.kategori]=(kat[d.kategori]||0)+d.nominal;});let ks=Object.entries(kat).sort((a,b)=>b[1]-a[1]);document.getElementById('kategoriKeluar').innerHTML=ks.length?ks.map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${k}</span><b style="color:#dc2626">${fmt(v)}</b></div>`).join(''):'Belum ada pengeluaran';if(data.length&&!document.getElementById('kwitansiArea').innerHTML) document.getElementById('kwitansiArea').innerHTML=buatKwitansi(data[0]);}
-render();
+function render(){
+  if(currentUser){document.getElementById('loginSebagai').innerText=currentUser.nama;document.getElementById('kelasSaya').innerText=currentUser.kelas;}
+  document.getElementById('judulSekolah').innerText=setting.nama;document.getElementById('namaKas').innerText=setting.sub;document.getElementById('setNamaKas').value=setting.nama;document.getElementById('setSubJudul').value=setting.sub;document.getElementById('setAdminNama').value=setting.adminNama;document.getElementById('setPin').value=setting.pin;document.getElementById('setPin2').value=setting.pin;document.getElementById('setIuran').value=setting.iuran;document.getElementById('setTarget').value=setting.target;document.getElementById('setWaAdmin').value=setting.waAdmin;document.getElementById('setJatuhTempo').value=setting.jatuhTempo||10;document.getElementById('iuranLabel').innerText=fmt(setting.iuran);
+  let masuk=data.filter(d=>d.jenis=='masuk').reduce((a,b)=>a+b.nominal,0);let keluar=data.filter(d=>d.jenis=='keluar').reduce((a,b)=>a+b.nominal,0);let saldo=masuk-keluar;let hutangAktif=hutangs.filter(h=>!h.lunas).reduce((a,b)=>a+b.nominal,0);let totalTab=tabungans.reduce((a,b)=>a+b.nominal,0);
+  document.getElementById('saldo').innerText=fmt(saldo);document.getElementById('totalMasuk').innerText=fmt(masuk);document.getElementById('totalKeluar').innerText=fmt(keluar);document.getElementById('totalTabungan').innerText=fmt(totalTab);document.getElementById('totalTabunganHead').innerText=fmt(totalTab);document.getElementById('totalHutangHead').innerText=fmt(hutangAktif);
+  document.getElementById('totalAnggotaDash').innerText=members.length+' Siswa';
+  let persenTarget=Math.min(100,Math.max(0,Math.round(saldo/setting.target*100)));document.getElementById('targetLabel').innerText=fmt(setting.target);document.getElementById('targetPersen').innerText=persenTarget+'%';document.getElementById('targetBar').style.width=persenTarget+'%';document.getElementById('targetSisa').innerText=saldo>=setting.target?'🎉 Target tercapai!':'Sisa '+fmt(setting.target-saldo)+' lagi';
+  let sel=document.getElementById('namaSelect');sel.innerHTML='<option value="">-- Pilih Anggota --</option>'+members.map(m=>`<option>${m.nama}</option>`).join('');let tabSel=document.getElementById('tabNama');tabSel.innerHTML='<option value="">-- Pilih Siswa --</option>'+members.map(m=>`<option>${m.nama}</option>`).join('');
+  let bln=new Date().toISOString().slice(0,7);let bulanSet=new Set(data.map(d=>d.tanggal.slice(0,7)));bulanSet.add(bln);let ba=document.getElementById('bulanAnggota');ba.innerHTML=[...bulanSet].sort().reverse().map(b=>`<option value="${b}" ${b==bln?'selected':''}>${b}</option>`).join('');
+  let cari=(document.getElementById('cari').value||'').toLowerCase();let fj=document.getElementById('filterJenis').value;let fb=document.getElementById('filterBulan').value;let filtered=data.filter(d=>{if(cari&&!d.nama.toLowerCase().includes(cari)&&!(d.kelas||'').toLowerCase().includes(cari))return false;if(fj!='semua'&&d.jenis!=fj)return false;if(fb&&d.tanggal.slice(0,7)!=fb)return false;return true;});
+  let total=masuk+keluar||1;document.getElementById('persen').innerText=Math.round(keluar/total*100)+'% Keluar';
+  let html='';if(!filtered.length)html='<div class="empty">Belum ada transaksi.</div>';filtered.forEach(d=>{let emoji=d.kategori.includes('Iuran')?'💰':d.jenis=='masuk'?'🟢':'🔴';html+=`<div class="item"><div class="item-left"><div class="icon ${d.jenis=='masuk'?'bg-in':'bg-out'}">${emoji}</div><div><b>${d.nama}</b><br><small>${d.tanggal} • ${d.kelas||''} • ${d.kategori} • Oleh: ${d.oleh||''}</small></div></div><div><div class="amt ${d.jenis=='masuk'?'masuk':'keluar'}">${d.jenis=='masuk'?'+':'-'}${fmt(d.nominal)}</div><div style="text-align:right"><span class="aksi" onclick="document.getElementById('kwitansiArea').innerHTML=buatKwitansi(${JSON.stringify(d).replace(/"/g,'&quot;')});showTab('laporan',document.getElementById('btnTab-laporan'))">🧾</span><span class="aksi" onclick="edit(${d.id})">✏️</span><span class="aksi" onclick="hapus(${d.id})">🗑️</span></div></div></div>`});
+  document.getElementById('list').innerHTML=html;renderAnggota();renderHutang();renderTabungan();renderPiket();renderAdminList();renderDashboard();
+}
+function renderAnggota(){let bln=document.getElementById('bulanAnggota')?.value||new Date().toISOString().slice(0,7);let html='';if(!members.length)html='<div class="empty">Belum ada anggota. Daftar dulu atau tambah di atas.</div>';members.forEach(m=>{let bayar=data.filter(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);let totalBayar=data.filter(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk').reduce((a,b)=>a+b.nominal,0);let bintang='⭐'.repeat(Math.min(5,Math.floor(totalBayar/setting.iuran)));let lunas=bayar>=setting.iuran;let tab=tabungans.filter(t=>t.nama==m.nama).reduce((a,b)=>a+b.nominal,0);html+=`<div class="member"><div style="display:flex;justify-content:space-between"><div><b>👤 ${m.nama}</b> <small>• ${m.kelas||''} • ${bintang}</small><br><small>${m.wa||''} • Bayar: ${fmt(bayar)} / ${fmt(setting.iuran)} • Tabungan: ${fmt(tab)}</small></div><span class="pill ${lunas?'pill-ok':'pill-no'}">${lunas?'✅ LUNAS':'❌ BELUM'}</span></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn2" onclick="nagih('${m.nama}','${m.wa}')">📲 Nagih</button><button class="btn2" onclick="document.getElementById('tabNama').value='${m.nama}';showTab('tabungan',document.getElementById('btnTab-tabungan'))">🏦 Tabungan</button><button class="btn2" onclick="hapusAnggota(${m.id})">🗑️</button></div></div>`});document.getElementById('listAnggota').innerHTML=html;let perKelas={};members.forEach(m=>{let bayar=data.filter(d=>d.nama.toLowerCase().includes(m.nama.toLowerCase())&&d.jenis=='masuk'&&d.tanggal.slice(0,7)==bln).reduce((a,b)=>a+b.nominal,0);if(!perKelas[m.kelas])perKelas[m.kelas]={bayar:0,jml:0,lunas:0};perKelas[m.kelas].bayar+=bayar;perKelas[m.kelas].jml++;if(bayar>=setting.iuran)perKelas[m.kelas].lunas++;});document.getElementById('rekapKelas').innerHTML=Object.keys(perKelas).length?Object.entries(perKelas).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><b>${k}</b><span>${v.lunas}/${v.jml} lunas • ${fmt(v.bayar)}</span></div>`).join(''):'Belum ada data kelas';}
+function renderLaporan(){let months={};data.forEach(d=>{let m=d.tanggal.slice(0,7);if(!months[m])months[m]={masuk:0,keluar:0};months[m][d.jenis]+=d.nominal;});let html='';Object.keys(months).sort().reverse().forEach(m=>{html+=`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee"><b>${m}</b><span><span style="color:#16a34a">+${fmt(months[m].masuk)}</span> | <span style="color:#dc2626">-${fmt(months[m].keluar)}</span> | <b>Net ${fmt(months[m].masuk-months[m].keluar)}</b></span></div>`});document.getElementById('laporanBulan').innerHTML=html||'Belum ada data';let per={};data.filter(d=>d.jenis=='masuk').forEach(d=>{let key=d.nama.split(' - ')[0];per[key]=(per[key]||0)+d.nominal;});let sorted=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('topBayar').innerHTML=sorted.length?sorted.map(([n,v],i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${i==0?'🥇':i==1?'🥈':i==2?'🥉':'👤'} ${n}</span><b>${fmt(v)}</b></div>`).join(''):'Belum ada data';let kat={};data.filter(d=>d.jenis=='keluar').forEach(d=>{kat[d.kategori]=(kat[d.kategori]||0)+d.nominal;});let ks=Object.entries(kat).sort((a,b)=>b[1]-a[1]);document.getElementById('kategoriKeluar').innerHTML=ks.length?ks.map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${k}</span><b style="color:#dc2626">${fmt(v)}</b></div>`).join(''):'Belum ada pengeluaran';if(data.length&&!document.getElementById('kwitansiArea').innerHTML) document.getElementById('kwitansiArea').innerHTML=buatKwitansi(data[0]);}
+// Awal: tetap di halaman login, dashboard tidak terkunci lagi
+showTab('dashboard',document.getElementById('btnTab-dashboard'));
 </script>
 </body>
 </html>
