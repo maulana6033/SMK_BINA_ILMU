@@ -382,7 +382,7 @@ function currentBill(m){
  }
  return b;
 }
-function getUser(m){return users.find(u=>u.memberId===m.id)||users.find(u=>normal(u.nama)===normal(m.nama))}
+function getUser(m){return users.find(u=>String(u.memberId)===String(m.id))||users.find(u=>normal(u.nama)===normal(m.nama))}
 
 /* LOGIN MURID DIPERBAIKI: LOGIN MEMAKAI NOMOR HP */
 function loginUI(){
@@ -564,7 +564,7 @@ function renderLibur(){
 
 function markBillPaid(id,w){
  if(!requireAdmin())return;
- let m=members.find(x=>x.id===id),b=m&&getBills(m)[w];if(!b||b.exempt||b.remaining<=0)return;
+ let m=members.find(x=>String(x.id)===String(id)),b=m&&getBills(m)[w];if(!b||b.exempt||b.remaining<=0)return;
  let amount=Number(b.remaining);
  if(!confirm(`Verifikasi pembayaran ${m.nama} sebesar ${fmt(amount)} untuk ${weekLabel(w)}?`))return;
  b.remaining=0;b.paid=true;b.paidAt=today();
@@ -573,7 +573,7 @@ function markBillPaid(id,w){
 }
 function adjustBill(id,w){
  if(!requireAdmin())return;
- let m=members.find(x=>x.id===id),b=m&&getBills(m)[w];if(!b||b.exempt)return;
+ let m=members.find(x=>String(x.id)===String(id)),b=m&&getBills(m)[w];if(!b||b.exempt)return;
  let v=prompt('Masukkan sisa tagihan untuk '+weekLabel(w)+'. Isi 0 jika sudah lunas.',String(b.remaining));
  if(v===null)return;let n=Number(v);
  if(!Number.isFinite(n)||n<0)return alert('Nominal tidak valid.');
@@ -588,7 +588,7 @@ function tambahAnggota(){
  members.push(m);ensureBills(m);saveAll();render();$('namaAnggota').value='';$('waAnggota').value='';
 }
 function editAnggota(id){
- if(!requireAdmin())return;let m=members.find(x=>x.id===id);if(!m)return;
+ if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
  let n=prompt('Nama siswa:',m.nama);if(n===null)return;
  let wa=prompt('Nomor HP:',m.wa||'');if(wa===null)return;
  let k=prompt('Kelas OTKP atau TKR:',m.kelas);
@@ -598,13 +598,13 @@ function editAnggota(id){
  saveAll();render();
 }
 function hapusAkunMurid(id){
- if(!requireAdmin())return;let m=members.find(x=>x.id===id);if(!m)return;
+ if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
  if(!confirm('Hapus akun login dan data anggota '+m.nama+'?'))return;
- users=users.filter(u=>u.memberId!==id&&normal(u.nama)!==normal(m.nama));
+ users=users.filter(u=>String(u.memberId)!==String(id)&&normal(u.nama)!==normal(m.nama));
  members=members.filter(x=>x.id!==id);saveAll();render();
 }
 function updatePhone(id){
- if(!requireAdmin())return;let m=members.find(x=>x.id===id);if(!m)return;
+ if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
  let v=prompt('Nomor HP:',m.wa||'');if(v===null)return;m.wa=v.trim();
  let u=getUser(m);if(u)u.wa=m.wa;saveAll();renderAnggota()
 }
