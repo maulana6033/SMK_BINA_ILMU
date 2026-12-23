@@ -83,6 +83,17 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
  background:#087f5b;box-shadow:0 0 7px #087f5b,0 0 15px #00e6a5;
  animation:animeCore 1.15s ease-in-out infinite;
 }
+/* Efek khusus setiap tombol ditekan: berlangsung tepat 3 detik */
+#refreshServerBtn.is-refreshing:before{
+ width:13px;height:13px;flex-basis:13px;background:transparent;
+ border:2px solid #087f5b;border-top-color:transparent;
+ box-shadow:0 0 9px #00e6a5;
+ animation:refreshSpin .7s linear 3;
+}
+#refreshServerBtn.is-refreshing:after{
+ animation:animeSlash 3s ease-in-out 1;
+}
+@keyframes refreshSpin{to{transform:rotate(360deg)}}
 #refreshServerBtn:after{
  content:"";position:absolute;top:-45%;left:-35%;width:28%;height:190%;
  background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),rgba(255,255,255,.2),transparent);
@@ -406,7 +417,11 @@ async function syncState(){
 async function refreshAfterChange(){await loadAdminState()}
 async function refreshServer(){
  const btn=$('refreshServerBtn');
- if(btn){btn.disabled=true;btn.textContent='⏳ MEMUAT DATA...'}
+ if(btn){
+  btn.disabled=true;btn.classList.add('is-refreshing');
+  btn.textContent='⚡ REFRESHING...';
+  setTimeout(()=>btn.classList.remove('is-refreshing'),3000);
+ }
  try{
   if(!getToken()||(!isAdmin&&!currentUser)){
    await checkServer();
