@@ -49,6 +49,22 @@ body.dark .nav{background:#1e293b}
 .lockbox{text-align:center}
 .progress{height:12px;background:#ddd;border-radius:20px;overflow:hidden;margin:8px 0}
 .progress div{height:100%;background:#22c55e}
+/* NEON BUTTON THEME: border menyala emerald-cyan di seluruh tombol */
+button{
+ border:1px solid #39ffb6!important;
+ box-shadow:0 0 4px rgba(57,255,182,.65),0 0 10px rgba(0,225,190,.28),inset 0 0 4px rgba(57,255,182,.12);
+ transition:box-shadow .2s ease,filter .2s ease,transform .2s ease;
+}
+button:hover,button:focus-visible{
+ border-color:#7affd2!important;
+ box-shadow:0 0 6px #39ffb6,0 0 14px rgba(0,255,210,.65),0 0 22px rgba(57,255,182,.3),inset 0 0 7px rgba(57,255,182,.22);
+ filter:brightness(1.08);
+ outline:none;
+}
+button:active{transform:translateY(1px);filter:brightness(1.15)}
+.tabs button{border-color:#39ffb6!important}
+.nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
+.nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
 @media print{.nav,.tabs,.no-print{display:none!important}}
 </style>
 </head>
