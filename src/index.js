@@ -127,6 +127,27 @@ async function prepareDB(db) {
   `).run();
 }
 
+function normalizeState(original) {
+  const state = structuredClone(original || {});
+  state.data = Array.isArray(state.data) ? state.data : (Array.isArray(state.kas_data) ? state.kas_data : []);
+  state.members = Array.isArray(state.members) ? state.members : (Array.isArray(state.kas_members) ? state.kas_members : []);
+  state.users = Array.isArray(state.users) ? state.users : (Array.isArray(state.kas_users) ? state.kas_users : []);
+  state.admins = Array.isArray(state.admins) ? state.admins : (Array.isArray(state.kas_admins) ? state.kas_admins : []);
+  state.pikets = Array.isArray(state.pikets) ? state.pikets : (Array.isArray(state.kas_piket) ? state.kas_piket : []);
+  state.holidays = Array.isArray(state.holidays) ? state.holidays : (Array.isArray(state.kas_holidays) ? state.kas_holidays : []);
+  state.setting = state.setting && typeof state.setting === "object"
+    ? state.setting
+    : (state.kas_setting && typeof state.kas_setting === "object" ? state.kas_setting : {});
+  delete state.kas_data;
+  delete state.kas_members;
+  delete state.kas_users;
+  delete state.kas_admins;
+  delete state.kas_piket;
+  delete state.kas_holidays;
+  delete state.kas_setting;
+  return state;
+}
+
 async function getState(db) {
   const row = await db.prepare(
     "SELECT state_json, version FROM app_state WHERE id = 1"
@@ -134,7 +155,7 @@ async function getState(db) {
 
   try {
     return {
-      state: JSON.parse(row?.state_json || "{}"),
+      state: normalizeState(JSON.parse(row?.state_json || "{}")),
       version: row?.version || 1
     };
   } catch {
@@ -143,6 +164,7 @@ async function getState(db) {
 }
 
 async function saveState(db, state) {
+  state = normalizeState(state);
   await db.prepare(`
     UPDATE app_state
     SET state_json = ?,
@@ -209,34 +231,38 @@ async function requireStudent(request, db) {
 }
 
 function cleanStudentState(original, student) {
-  const state = structuredClone(original || {});
+  const state = normalizeState(original);
 
-  delete state.kas_users;
-  delete state.kas_admins;
+  state.members = state.members.map(member => {
+    const copy = { ...member };
+    const isSelf =
+      String(copy.id) === String(student.id) ||
+      String(copy.wa || copy.phone || "") === String(student.phone);
+    if (!isSelf) {
+      delete copy.wa;
+      delete copy.phone;
+      delete copy.telepon;
+    }
+    return copy;
+  });
 
-  if (Array.isArray(state.kas_members)) {
-    state.kas_members = state.kas_members.map(member => {
-      const copy = { ...member };
-
-      const isSelf =
-        String(copy.id) === String(student.id) ||
-        String(copy.phone || copy.wa || "") === String(student.phone);
-
-      if (!isSelf) {
-        delete copy.wa;
-        delete copy.phone;
-        delete copy.telepon;
-      }
-
+  state.users = state.users
+    .filter(user =>
+      String(user.memberId || user.id) === String(student.id) ||
+      String(user.wa || user.phone || "") === String(student.phone)
+    )
+    .map(user => {
+      const copy = { ...user };
+      delete copy.pass;
+      delete copy.password;
+      delete copy.password_hash;
+      delete copy.password_salt;
       return copy;
     });
-  }
 
-  if (state.kas_setting) {
-    delete state.kas_setting.pin;
-    delete state.kas_setting.password;
-  }
-
+  state.admins = [];
+  delete state.setting.pin;
+  delete state.setting.password;
   return state;
 }
 
@@ -391,17 +417,9 @@ async function handle(request, env) {
 
     // Siapkan data aplikasi.
     const current = await getState(env.DB);
-    const state = current.state || {};
+    const state = normalizeState(current.state || {});
 
-    if (!Array.isArray(state.kas_members)) {
-      state.kas_members = [];
-    }
-
-    if (!Array.isArray(state.kas_users)) {
-      state.kas_users = [];
-    }
-
-    state.kas_members.push({
+    state.members.push({
       id,
       name,
       nama: name,
@@ -411,12 +429,14 @@ async function handle(request, env) {
       weeklyBills: {}
     });
 
-    state.kas_users.push({
+    state.users.push({
       id,
+      memberId: id,
       name,
       nama: name,
       kelas,
       phone,
+      wa: phone,
       createdAt
     });
 
@@ -755,7 +775,7 @@ async function handle(request, env) {
     }
 
     const { state: oldState } = await getState(env.DB);
-    const oldSetting = oldState.kas_setting || {};
+    const oldSetting = oldState.setting || {};
 
     const newSetting = {
       ...oldSetting,
@@ -766,13 +786,13 @@ async function handle(request, env) {
     delete newSetting.password;
 
     const freshState = {
-      kas_data: [],
-      kas_members: [],
-      kas_users: [],
-      kas_admins: [],
-      kas_piket: [],
-      kas_holidays: [],
-      kas_setting: newSetting
+      data: [],
+      members: [],
+      users: [],
+      admins: [],
+      pikets: [],
+      holidays: [],
+      setting: newSetting
     };
 
     await saveState(env.DB, freshState);
@@ -805,11 +825,8 @@ async function handle(request, env) {
 
     const { state } = await getState(env.DB);
 
-    if (!state.kas_setting) {
-      state.kas_setting = {};
-    }
-
-    state.kas_setting.target = 0;
+    state.setting = state.setting || {};
+    state.setting.target = 0;
 
     await saveState(env.DB, state);
 
