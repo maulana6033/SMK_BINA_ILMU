@@ -64,9 +64,13 @@ body.dark .nav{background:#1e293b}
    <button class="btn" onclick="mode='daftar';loginUI()">DAFTAR</button>
    <button class="btn gray" onclick="mode='login';loginUI()">LOGIN</button>
   </div>
-  <label>NAMA MURID</label><input id="muridNama" placeholder="Nama lengkap">
-  <label>KELAS</label><select id="muridKelas"><option>OTKP</option><option>TKR</option></select>
-  <div id="phoneFields"><label>NOMOR HP / WHATSAPP</label><input id="muridWA" placeholder="08xxxxxxxxxx"></div>
+  <div id="identityFields">
+   <label>NAMA MURID</label><input id="muridNama" placeholder="Nama lengkap">
+   <label>KELAS</label><select id="muridKelas"><option>OTKP</option><option>TKR</option></select>
+  </div>
+  <div id="phoneFields">
+   <label>NOMOR HP / WHATSAPP</label><input id="muridWA" type="tel" placeholder="08xxxxxxxxxx">
+  </div>
   <label>SANDI</label><input id="muridPass" type="password">
   <div id="confirmFields"><label>ULANGI SANDI</label><input id="muridPass2" type="password"></div>
   <button class="btn green" onclick="prosesMurid()" id="loginAction">DAFTAR & MASUK</button>
@@ -204,13 +208,11 @@ body.dark .nav{background:#1e293b}
   <button class="btn" onclick="simpanPengaturan()">SIMPAN PENGATURAN</button>
   <button class="btn red" onclick="keluarAdmin()">KELUAR DARI ADMIN</button>
  </div>
-
  <div class="box">
   <h3>🎯 Reset Target</h3>
   <p style="font-size:12px;color:#64748b">Mengatur target menjadi Rp 0 tanpa menghapus saldo, transaksi, atau anggota.</p>
   <button class="btn orange" onclick="resetTarget()">RESET TARGET SAJA</button>
  </div>
-
  <div class="box">
   <h3>🏖️ Pengaturan Libur Kas</h3>
   <p style="font-size:12px;color:#64748b;margin-bottom:10px">Minggu yang bersinggungan dengan jadwal libur tidak dikenai iuran dan tidak dihitung sebagai tunggakan.</p>
@@ -223,7 +225,6 @@ body.dark .nav{background:#1e293b}
   <button class="btn2" onclick="batalEditLibur()">BATAL EDIT</button>
   <div id="listLibur"></div>
  </div>
-
  <div class="box">
   <h3>👥 Admin Tambahan</h3>
   <label>Nama Admin</label><input id="adminBaruNama">
@@ -231,7 +232,6 @@ body.dark .nav{background:#1e293b}
   <button class="btn green" onclick="tambahAdmin()">TAMBAH ADMIN</button>
   <div id="listAdmin"></div>
  </div>
-
  <div class="box">
   <h3>💾 Backup / Restore Global</h3>
   <button class="btn2" onclick="backup()">⬇️ Backup Global</button>
@@ -239,7 +239,6 @@ body.dark .nav{background:#1e293b}
   <button class="btn red" onclick="resetGlobal()">🗑️ RESET GLOBAL</button>
   <p style="font-size:11px;color:#64748b;margin-top:8px">Reset Global menghapus data bersama di server. Backup terlebih dahulu sebelum menjalankan reset.</p>
  </div>
-
  <div class="box">
   <h3>📋 Log Aktivitas Admin</h3>
   <button class="btn2" onclick="muatLog()">🔄 Muat Log</button>
@@ -307,9 +306,8 @@ function applyState(s){
  if(setting.target==null)setting.target=0;
  members.forEach(m=>{m.createdAt||=today();m.weeklyBills||={};m.wa||=''});
 }
-function statePayload(){
- return {data,members,users,admins,pikets,holidays,setting};
-}
+function statePayload(){return {data,members,users,admins,pikets,holidays,setting}}
+
 async function loadAdminState(){
  let r=await api('/api/state');
  applyState(unpackState(r));
@@ -342,15 +340,13 @@ async function syncState(){
   if(syncAgain){syncAgain=false;syncState()}
  }
 }
-async function refreshAfterChange(){
- await loadAdminState();
-}
+async function refreshAfterChange(){await loadAdminState()}
 function setServerStatus(t,color='#64748b'){
  $('serverStatus').innerText=t;$('serverStatus').style.color=color;
 }
 async function checkServer(){
  try{await api('/api/health');setServerStatus('✓ Server sekolah online','#16a34a')}
- catch(e){setServerStatus('Server tidak dapat dihubungi','#dc2626')}
+ catch(e){setServerStatus('Server tidak dapat dihubungi: '+e.message,'#dc2626')}
 }
 
 function findMember(name){return members.find(m=>normal(m.nama)===normal(name))}
@@ -380,40 +376,90 @@ function arrears(m){return getUnpaid(m).reduce((s,[w,b])=>s+Number(b.remaining||
 function currentBill(m){return getBills(m)[weekStart(today())]}
 function getUser(m){return users.find(u=>u.memberId===m.id)||users.find(u=>normal(u.nama)===normal(m.nama))}
 
+/* LOGIN MURID DIPERBAIKI: LOGIN MEMAKAI NOMOR HP */
 function loginUI(){
- $('confirmFields').style.display=mode==='daftar'?'block':'none';
- $('phoneFields').style.display=mode==='daftar'?'block':'none';
- $('loginAction').innerText=mode==='daftar'?'DAFTAR & MASUK':'LOGIN';
- $('loginSub').innerText=mode==='daftar'?'Daftar dengan nama, kelas, nomor HP dan sandi.':'Login menggunakan akun yang sudah terdaftar.';
+ const daftar=mode==='daftar';
+ $('identityFields').style.display=daftar?'block':'none';
+ $('phoneFields').style.display='block';
+ $('confirmFields').style.display=daftar?'block':'none';
+ $('loginAction').innerText=daftar?'DAFTAR & MASUK':'LOGIN';
+ $('loginSub').innerText=daftar
+  ?'Daftar dengan nama, kelas, nomor HP dan sandi.'
+  :'Login menggunakan nomor HP dan sandi.';
  $('infoAkun').innerText='Akun murid tersimpan di server sekolah.';
+ $('muridPass').value='';
+ $('muridPass2').value='';
 }
 async function prosesMurid(){
- let nama=$('muridNama').value.trim(),kelas=$('muridKelas').value,pass=$('muridPass').value,wa=$('muridWA').value.trim();
- if(!nama||!pass)return alert('Isi nama dan sandi.');
- if(pass.length<3)return alert('Sandi minimal 3 karakter.');
- $('loginAction').disabled=true;
+ const daftar=mode==='daftar';
+ const nama=$('muridNama').value.trim();
+ const kelas=$('muridKelas').value;
+ const pass=$('muridPass').value;
+ const wa=$('muridWA').value.trim();
+
+ if(!wa||wa.replace(/\D/g,'').length<9)
+  return alert('Nomor HP wajib diisi dan harus valid.');
+ if(!pass||pass.length<3)
+  return alert('Sandi minimal 3 karakter.');
+
+ if(daftar){
+  if(!nama)return alert('Nama murid wajib diisi.');
+  if(pass!==$('muridPass2').value)
+   return alert('Konfirmasi sandi tidak sama.');
+ }
+
+ const tombol=$('loginAction');
+ tombol.disabled=true;
+ tombol.innerText='MENGHUBUNGKAN SERVER...';
+
  try{
   let r;
-  if(mode==='daftar'){
-   if(!wa||wa.replace(/\D/g,'').length<9)return alert('Nomor HP wajib diisi dan harus valid.');
-   if(pass!==$('muridPass2').value)return alert('Konfirmasi sandi tidak sama.');
-   r=await api('/api/student/register','POST',{name:nama,nama,class:kelas,kelas,phone:wa,wa,password:pass},'');
+  if(daftar){
+   r=await api('/api/student/register','POST',{
+    name:nama,
+    class:kelas,
+    phone:wa,
+    password:pass
+   },'');
   }else{
-   r=await api('/api/student/login','POST',{name:nama,nama,password:pass},'');
+   r=await api('/api/student/login','POST',{
+    phone:wa,
+    password:pass
+   },'');
   }
-  let t=r.token||r.data?.token||r.session?.token;
+
+  const t=r.token||r.data?.token||r.session?.token;
   if(!t)throw new Error('Server tidak mengirim token login.');
+
   tokenSet(t);
-  currentUser=r.user||r.student||r.data?.user||{nama,kelas,wa};
-  currentUser.nama=currentUser.nama||currentUser.name||nama;
-  currentUser.kelas=currentUser.kelas||currentUser.class||kelas;
+  const u=r.user||r.student||r.data?.user||{};
+
+  currentUser={
+   ...u,
+   id:u.id,
+   nama:u.name||u.nama||nama||'Murid',
+   kelas:u.kelas||u.class||kelas||'',
+   wa:u.phone||u.wa||wa
+  };
   isAdmin=false;
+
   await loadStudentState();
+
   $('loginPage').style.display='none';
-  render();showTab('dashboard');
- }catch(e){alert('Login gagal: '+e.message)}
- finally{$('loginAction').disabled=false}
+  render();
+  showTab('dashboard');
+  setServerStatus('✓ Berhasil login ke server sekolah','#16a34a');
+
+ }catch(e){
+  tokenSet('');
+  currentUser=null;
+  alert((daftar?'Pendaftaran gagal: ':'Login gagal: ')+e.message);
+ }finally{
+  tombol.disabled=false;
+  tombol.innerText=daftar?'DAFTAR & MASUK':'LOGIN';
+ }
 }
+
 function logout(){
  if(!confirm('Keluar dari akun?'))return;
  tokenSet('');currentUser=null;isAdmin=false;serverReady=false;
@@ -441,7 +487,8 @@ function keluarAdmin(){
  isAdmin=false;tokenSet('');showTab('dashboard');
 }
 function showTab(id){
- if(['home','anggota','laporan','pengaturan'].includes(id)&&!isAdmin)return alert('Bagian ini hanya tersedia untuk Admin.');
+ if(['home','anggota','laporan','pengaturan'].includes(id)&&!isAdmin)
+  return alert('Bagian ini hanya tersedia untuk Admin.');
  ['dashboard','home','anggota','laporan','pengaturan'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==id));
  document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('active'));
  $('tabbtn-'+id)?.classList.add('active');$('nav-'+id)?.classList.add('active');
