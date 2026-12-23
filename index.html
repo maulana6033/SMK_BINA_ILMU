@@ -65,25 +65,26 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 .tabs button{border-color:#39ffb6!important}
 .nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
 .nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
-/* FLOATING REFRESH SERVER */
+/* FLOATING REFRESH SERVER - selalu di atas semua halaman dan panel login */
 #refreshServerBtn{
- position:fixed!important;right:16px!important;bottom:86px!important;z-index:90!important;
- display:flex;align-items:center;justify-content:center;gap:9px;
- min-height:48px;padding:0 19px!important;border:1px solid #8affd5!important;
- border-radius:999px!important;color:#042b22!important;
- background:linear-gradient(135deg,#8affd5 0%,#39ffb6 48%,#00d6b5 100%)!important;
- font-size:13px;font-weight:900;letter-spacing:.2px;
- box-shadow:0 0 8px rgba(57,255,182,.9),0 0 20px rgba(0,225,190,.65),0 7px 22px rgba(0,0,0,.28),inset 0 1px 0 #ffffffb8!important;
- text-shadow:0 1px 0 #ffffff70;
+ position:fixed!important;right:18px!important;bottom:92px!important;z-index:9999!important;
+ display:flex!important;align-items:center;justify-content:center;gap:10px;
+ min-height:54px;padding:0 21px!important;border:1px solid #b7ffe7!important;
+ border-radius:999px!important;color:#052b22!important;
+ background:linear-gradient(135deg,#e0fff4 0%,#72ffd0 28%,#16e6a5 68%,#00bfa5 100%)!important;
+ font-size:13px;font-weight:900;letter-spacing:.25px;
+ box-shadow:0 0 7px #8affd5,0 0 17px rgba(22,230,165,.85),0 0 34px rgba(0,191,165,.48),0 9px 25px rgba(0,0,0,.32),inset 0 2px 0 #ffffffc9!important;
+ text-shadow:0 1px 0 #ffffff90;backdrop-filter:blur(10px);
 }
+#refreshServerBtn:before{content:"";width:9px;height:9px;border-radius:50%;background:#087f5b;box-shadow:0 0 8px #087f5b}
 #refreshServerBtn:hover,#refreshServerBtn:focus-visible{
- transform:translateY(-2px);filter:brightness(1.08);
- box-shadow:0 0 12px #39ffb6,0 0 28px rgba(0,255,210,.8),0 9px 25px rgba(0,0,0,.32)!important;
+ transform:translateY(-3px) scale(1.025);filter:brightness(1.08);
+ box-shadow:0 0 12px #8affd5,0 0 25px rgba(22,230,165,.95),0 0 42px rgba(0,191,165,.58),0 12px 28px rgba(0,0,0,.35)!important;
 }
 #refreshServerBtn:active{transform:scale(.96)}
-#refreshServerBtn:disabled{opacity:.78;cursor:wait;filter:saturate(.8)}
+#refreshServerBtn:disabled{opacity:.82;cursor:wait;filter:saturate(.8)}
 @media(max-width:480px){
- #refreshServerBtn{right:12px!important;bottom:82px!important;min-height:46px;padding:0 16px!important;font-size:12px}
+ #refreshServerBtn{right:12px!important;bottom:84px!important;min-height:50px;padding:0 17px!important;font-size:12px}
 }
 @media print{.nav,.tabs,.no-print,#refreshServerBtn{display:none!important}}
 </style>
@@ -127,7 +128,6 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 
 <div class="header">
  <div class="topbtn">
-  <button id="refreshServerBtn" onclick="refreshServer()">🔄 Refresh Server</button>
   <button onclick="toggleDark()">🌙 Mode</button>
   <button onclick="mintaAdmin()">⚙️ Admin</button>
   <button onclick="logout()">Keluar</button>
@@ -291,6 +291,8 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
  <button onclick="mintaAdmin()"><span>⚙️</span>Admin</button>
 </div>
 
+<button id="refreshServerBtn" type="button" onclick="refreshServer()">⟳ &nbsp; REFRESH SERVER</button>
+
 <script>
 'use strict';
 
@@ -379,12 +381,16 @@ async function syncState(){
 }
 async function refreshAfterChange(){await loadAdminState()}
 async function refreshServer(){
- if(!getToken()||(!isAdmin&&!currentUser))
-  return alert('Silakan login terlebih dahulu untuk menyegarkan data server.');
  const btn=$('refreshServerBtn');
- if(btn){btn.disabled=true;btn.innerText='⏳ Memuat...'}
- setServerStatus('⏳ Mengambil data terbaru dari server...','#0d9488');
+ if(btn){btn.disabled=true;btn.textContent='⏳ MEMUAT DATA...'}
  try{
+  if(!getToken()||(!isAdmin&&!currentUser)){
+   await checkServer();
+   if(btn)btn.textContent='✓ SERVER DIPERIKSA';
+   setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}},1300);
+   return;
+  }
+  setServerStatus('⏳ Mengambil data terbaru dari server...','#0d9488');
   if(isAdmin){
    const adaPerubahanTertunda=!!syncTimer;
    clearTimeout(syncTimer);syncTimer=null;
@@ -397,12 +403,13 @@ async function refreshServer(){
   }else{
    await loadStudentState();
   }
-  setServerStatus('✓ Data terbaru berhasil dimuat. Login tetap aktif.','#16a34a');
+  setServerStatus('✓ Data terbaru berhasil dimuat. Sesi login tetap aktif.','#16a34a');
+  if(btn)btn.textContent='✓ DATA TERBARU';
+  setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}},1300);
  }catch(e){
   setServerStatus('Gagal refresh server: '+e.message,'#dc2626');
   alert('Gagal memperbarui data: '+e.message+'\nSesi login tidak dihapus.');
- }finally{
-  if(btn){btn.disabled=false;btn.innerText='🔄 Refresh Server'}
+  if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}
  }
 }
 function setServerStatus(t,color='#64748b'){
