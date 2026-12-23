@@ -65,7 +65,27 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 .tabs button{border-color:#39ffb6!important}
 .nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
 .nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
-@media print{.nav,.tabs,.no-print{display:none!important}}
+/* FLOATING REFRESH SERVER */
+#refreshServerBtn{
+ position:fixed!important;right:16px!important;bottom:86px!important;z-index:90!important;
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ min-height:48px;padding:0 19px!important;border:1px solid #8affd5!important;
+ border-radius:999px!important;color:#042b22!important;
+ background:linear-gradient(135deg,#8affd5 0%,#39ffb6 48%,#00d6b5 100%)!important;
+ font-size:13px;font-weight:900;letter-spacing:.2px;
+ box-shadow:0 0 8px rgba(57,255,182,.9),0 0 20px rgba(0,225,190,.65),0 7px 22px rgba(0,0,0,.28),inset 0 1px 0 #ffffffb8!important;
+ text-shadow:0 1px 0 #ffffff70;
+}
+#refreshServerBtn:hover,#refreshServerBtn:focus-visible{
+ transform:translateY(-2px);filter:brightness(1.08);
+ box-shadow:0 0 12px #39ffb6,0 0 28px rgba(0,255,210,.8),0 9px 25px rgba(0,0,0,.32)!important;
+}
+#refreshServerBtn:active{transform:scale(.96)}
+#refreshServerBtn:disabled{opacity:.78;cursor:wait;filter:saturate(.8)}
+@media(max-width:480px){
+ #refreshServerBtn{right:12px!important;bottom:82px!important;min-height:46px;padding:0 16px!important;font-size:12px}
+}
+@media print{.nav,.tabs,.no-print,#refreshServerBtn{display:none!important}}
 </style>
 </head>
 <body>
