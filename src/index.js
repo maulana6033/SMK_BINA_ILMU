@@ -864,6 +864,55 @@ async function handle(request, env) {
     });
   }
 
+  // HAPUS SEMUA RIWAYAT LOGIN SISWA DAN ADMIN, TANPA MENGHAPUS AKUN/SESI
+  if (path === "/api/admin/login-history/clear-all" && method === "POST") {
+    const admin = await requireAdmin(request, env.DB);
+    if (!admin) return response({ error: "Akses ditolak." }, 401);
+    const body = await request.json().catch(() => ({}));
+    if (body.confirmation !== "HAPUS SEMUA RIWAYAT LOGIN") {
+      return response({ error: "Konfirmasi penghapusan tidak cocok." }, 400);
+    }
+    const before = await env.DB.prepare(`
+      SELECT COUNT(*) AS total FROM activity_logs
+      WHERE UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).first();
+    await env.DB.prepare(`
+      DELETE FROM activity_logs
+      WHERE UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).run();
+    const remaining = await env.DB.prepare(`
+      SELECT COUNT(*) AS total FROM activity_logs
+      WHERE UPPER(TRIM(action)) IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).first();
+    if (Number(remaining?.total || 0) !== 0) {
+      return response({ success:false, error:"Sebagian riwayat login belum terhapus." }, 500);
+    }
+    const deleted = Number(before?.total || 0);
+    return response({ success:true, deleted, message: deleted + " riwayat login siswa/admin berhasil dihapus permanen. Akun tetap aman." });
+  }
+
+  // HAPUS TRANSAKSI DAN TAGIHAN KAS, PERTAHANKAN IDENTITAS/AKUN
+  if (path === "/api/admin/clear-kas-data" && method === "POST") {
+    const admin = await requireAdmin(request, env.DB);
+    if (!admin) return response({ error: "Akses ditolak." }, 401);
+    const body = await request.json().catch(() => ({}));
+    if (body.confirmation !== "HAPUS DATA KAS") {
+      return response({ error: "Konfirmasi penghapusan tidak cocok." }, 400);
+    }
+    const current = await getState(env.DB);
+    const state = normalizeState(current.state || {});
+    const transactionCount = Array.isArray(state.data) ? state.data.length : 0;
+    state.data = [];
+    state.members = (Array.isArray(state.members) ? state.members : []).map(member => ({
+      ...member,
+      createdAt: new Date().toISOString().slice(0,10),
+      weeklyBills: {}
+    }));
+    await saveState(env.DB, state);
+    await logActivity(env.DB, "HAPUS DATA KAS", "Admin", transactionCount + " transaksi dan tagihan mingguan dikosongkan; akun dipertahankan");
+    return response({ success:true, deleted_transactions:transactionCount, message:"Data transaksi dan tagihan kas berhasil dikosongkan. Akun admin, akun siswa, daftar anggota, dan riwayat login tetap dipertahankan." });
+  }
+
   // HAPUS RIWAYAT LOGIN TERPILIH SAJA
   if (path === "/api/admin/login-history" && method === "POST") {
     const admin = await requireAdmin(request, env.DB);
