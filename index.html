@@ -624,7 +624,7 @@ function nagihSemua(){
 function renderAnggota(){
  $('periodeLabel').innerText='Periode: '+weekLabel(weekStart(today()));
  $('listAnggota').innerHTML=members.length?members.map(m=>{
-  let bills=getBills(m),w=weekStart(today()),cur=bills[w],unpaid=getUnpaid(m),total=arrears(m);
+  let bills=getBills(m),w=weekStart(today()),cur=currentBill(m),unpaid=getUnpaid(m),total=arrears(m);
   let status=cur.exempt?'🏖️ LIBUR KAS':cur.remaining===0?'✅ LUNAS':'❌ BELUM LUNAS';
   let cls=cur.exempt?'holiday':cur.remaining===0?'':'no';
   return `<div class="member">
