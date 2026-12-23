@@ -598,10 +598,16 @@ function editAnggota(id){
  saveAll();render();
 }
 function hapusAkunMurid(id){
- if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m){alert('Data anggota tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
  if(!confirm('Hapus akun login dan data anggota '+m.nama+'?'))return;
- users=users.filter(u=>String(u.memberId)!==String(id)&&normal(u.nama)!==normal(m.nama));
- members=members.filter(x=>x.id!==id);saveAll();render();
+ const key=String(id);
+ users=users.filter(u=>String(u.memberId)!==key&&normal(u.nama)!==normal(m.nama));
+ members=members.filter(x=>String(x.id)!==key);
+ saveAll();
+ render();
+ alert('Akun '+m.nama+' berhasil dihapus dari tampilan. Perubahan sedang disinkronkan ke server.');
 }
 function updatePhone(id){
  if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
@@ -644,7 +650,7 @@ function renderAnggota(){
    <button class="btn2" onclick="editAnggota(${m.id})">✏️ Edit siswa</button>
    <button class="btn2" onclick="updatePhone(${m.id})">📱 Ubah HP</button>
    <button class="btn2" onclick="nagih('${safe(m.nama)}','${safe(m.wa)}')">📲 Nagih</button>
-   <button class="btn2" style="color:red" onclick="hapusAkunMurid(${m.id})">🗑️ Hapus</button>
+   <button class="btn2" style="color:red" type="button" data-hapus-akun="${String(m.id)}">🗑️ Hapus</button>
    </div>
    <details style="margin-top:10px"><summary>Riwayat tagihan mingguan</summary>
    ${Object.entries(bills).sort((a,b)=>b[0].localeCompare(a[0])).map(([x,b])=>`
@@ -657,7 +663,7 @@ function renderAnggota(){
  }).join(''):'<div class="empty">Belum ada anggota.</div>';
  let per={};members.forEach(m=>{let k=m.kelas||'Lainnya';per[k]??={j:0,l:0};per[k].j++;if(currentBill(m).exempt||currentBill(m).remaining===0)per[k].l++});
  $('rekapKelas').innerHTML=Object.entries(per).map(([k,v])=>`<div class="item"><b>${safe(k)}</b><span>${v.l}/${v.j} lunas / libur</span></div>`).join('')||'Belum ada data';
- $('listAkunMurid').innerHTML=users.map(u=>{let m=members.find(x=>x.id===u.memberId)||findMember(u.nama);return `<div class="member"><b>${safe(u.nama)}</b><br><small>${safe(u.kelas)} • ${safe(u.wa||'')}</small>${m?`<button class="btn2" onclick="updatePhone(${m.id})">Ubah HP</button><button class="btn2" onclick="hapusAkunMurid(${m.id})">Hapus akun</button>`:''}</div>`}).join('')||'<div class="empty">Belum ada akun murid.</div>';
+ $('listAkunMurid').innerHTML=users.map(u=>{let m=members.find(x=>x.id===u.memberId)||findMember(u.nama);return `<div class="member"><b>${safe(u.nama)}</b><br><small>${safe(u.kelas)} • ${safe(u.wa||'')}</small>${m?`<button class="btn2" onclick="updatePhone(${m.id})">Ubah HP</button><button class="btn2" type="button" data-hapus-akun="${String(m.id)}">Hapus akun</button>`:''}</div>`}).join('')||'<div class="empty">Belum ada akun murid.</div>';
 }
 
 function simpanTransaksi(){
@@ -803,8 +809,15 @@ function migrate(){
  members.forEach(ensureBills);
 }
 
-// Pastikan handler tombol anggota dapat dipanggil oleh atribut onclick di semua WebView/browser.
+// Handler hapus akun memakai event delegation agar tetap bekerja di WebView.
 Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid});
+document.addEventListener('click',function(event){
+ const button=event.target.closest('[data-hapus-akun]');
+ if(!button)return;
+ event.preventDefault();
+ event.stopPropagation();
+ hapusAkunMurid(button.getAttribute('data-hapus-akun'));
+});
 $('tanggal').value=today();
 $('tglNow').innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 loginUI();render();showTab('dashboard');checkServer();
