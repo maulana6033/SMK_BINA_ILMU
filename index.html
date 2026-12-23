@@ -66,11 +66,6 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 .nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
 .nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
 
-/* NEON ANIME BOY HERO */
-#refreshAnimeOverlay .anime-boy{position:absolute;z-index:2;width:min(72vw,330px);height:auto;top:47%;left:50%;transform:translate(-50%,-55%);overflow:visible;filter:drop-shadow(0 0 9px #00eaff) drop-shadow(0 0 24px rgba(0,234,255,.8));animation:animeBoyFloat 2.6s ease-in-out infinite}
-#refreshAnimeOverlay .anime-boy .boy-glow{filter:url(#boyGlow)}
-#refreshAnimeOverlay .anime-copy{z-index:4;top:calc(50% + min(34vw,150px));}
-@keyframes animeBoyFloat{0%,100%{translate:0 5px;filter:drop-shadow(0 0 8px #00eaff) drop-shadow(0 0 20px rgba(0,234,255,.65))}50%{translate:0 -9px;filter:drop-shadow(0 0 14px #a77bff) drop-shadow(0 0 32px rgba(0,234,255,.95))}}
 /* FULLSCREEN ANIME ENERGY REFRESH */
 #refreshAnimeOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(3,38,47,.94),rgba(2,13,28,.97) 48%,rgba(0,5,17,.99));transition:opacity .28s ease,visibility .28s ease}
 #refreshAnimeOverlay.active{visibility:visible;opacity:1;pointer-events:all}
@@ -355,32 +350,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 </div>
 
 <button id="refreshServerBtn" type="button" onclick="refreshServer()">⟳ &nbsp; REFRESH SERVER</button>
-<div id="refreshAnimeOverlay" aria-hidden="true"><div class="anime-grid"></div><div class="anime-beam"></div><div class="anime-ring"></div><div class="anime-ring ring-two"></div>
-<svg class="anime-boy" viewBox="0 0 320 390" role="img" aria-label="Karakter anime cowok bercahaya">
-<defs>
- <linearGradient id="boyHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4ffff"/><stop offset=".42" stop-color="#55eaff"/><stop offset="1" stop-color="#6472ff"/></linearGradient>
- <linearGradient id="boyCoat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fff4"/><stop offset=".42" stop-color="#168dbd"/><stop offset="1" stop-color="#171d59"/></linearGradient>
- <linearGradient id="boySkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0df"/><stop offset="1" stop-color="#e6a9a7"/></linearGradient>
- <filter id="boyGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>
- <g class="boy-glow" stroke-linejoin="round">
-  <path d="M72 385 Q83 310 112 278 L126 263 195 263 214 280 Q248 309 258 385Z" fill="url(#boyCoat)" stroke="#9dfcff" stroke-width="3"/>
-  <path d="M126 266 L160 316 194 266 181 385 139 385Z" fill="#071c42" stroke="#7beaff" stroke-width="2"/>
-  <path d="M112 286 L77 326 104 348 137 304M209 286 L245 326 218 350 184 304" fill="none" stroke="#8efaff" stroke-width="12"/>
-  <path d="M143 229 L143 274 160 294 180 273 177 229Z" fill="url(#boySkin)" stroke="#f5c9c6" stroke-width="2"/>
-  <path d="M112 142 Q111 72 160 69 Q214 70 211 146 L198 224 Q181 254 160 254 Q132 247 119 218Z" fill="url(#boySkin)" stroke="#e8ffff" stroke-width="3"/>
-  <path d="M111 151 Q90 90 126 48 L119 23 151 39 165 8 178 39 215 20 204 58 Q235 79 212 148 L197 119 188 87 170 112 157 75 139 111 125 92Z" fill="url(#boyHair)" stroke="#d9ffff" stroke-width="3"/>
-  <path d="M116 144 Q130 124 148 143M174 143 Q193 124 205 145" fill="none" stroke="#273e83" stroke-width="6" stroke-linecap="round"/>
-  <path d="M127 155 Q138 165 150 155M174 155 Q187 165 197 154" fill="none" stroke="#12254f" stroke-width="5" stroke-linecap="round"/>
-  <path d="M157 169 L153 190 164 192" fill="none" stroke="#c47d88" stroke-width="3" stroke-linecap="round"/>
-  <path d="M148 207 Q160 216 174 205" fill="none" stroke="#a84e72" stroke-width="3" stroke-linecap="round"/>
-  <path d="M124 263 L160 303 195 263 182 249 160 269 139 249Z" fill="#e8ffff" stroke="#65eaff" stroke-width="3"/>
-  <path d="M91 337 L124 315 139 385 82 385ZM229 337 L196 315 181 385 238 385Z" fill="#102a62" stroke="#74eaff" stroke-width="3"/>
-  <path d="M160 304 L171 326 160 350 149 326Z" fill="#b9fff7" stroke="#00eaff" stroke-width="2"/>
-  <path d="M110 77 L88 101 107 107M206 76 L231 101 211 109" fill="none" stroke="#b9fff7" stroke-width="5"/>
- </g>
-</svg>
-<div class="anime-core"></div><div class="anime-copy"><strong>AWAKENING SERVER</strong><small>SYNCING • DATABASE • LIVE</small><div class="anime-progress"></div></div></div>
+<div id="refreshAnimeOverlay" aria-hidden="true"><div class="anime-grid"></div><div class="anime-beam"></div><div class="anime-ring"></div><div class="anime-ring ring-two"></div><div class="anime-core"></div><div class="anime-copy"><strong>AWAKENING SERVER</strong><small>SYNCING • DATABASE • LIVE</small><div class="anime-progress"></div></div></div>
 
 <script>
 'use strict';
