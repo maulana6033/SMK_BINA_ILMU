@@ -586,12 +586,13 @@ function adjustBill(id,w){
  const b=week===weekStart(today())?currentBill(m):bills[week];
  if(!b){alert('Tagihan minggu tersebut tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
  if(b.exempt){alert('Minggu tersebut Libur Kas, tagihan tidak dapat diubah.');return;}
- const v=prompt('Masukkan sisa tagihan untuk '+weekLabel(week)+'. Isi 0 jika sudah lunas.',String(Number(b.remaining)||0));
+ const v=prompt('Masukkan nominal bebas dalam rupiah untuk '+weekLabel(week)+'. Contoh: 4000, 4.000, atau 0 untuk lunas.',String(Number(b.remaining)||0));
  if(v===null)return;
- const raw=v.trim();
- if(raw===''||!/^\d+(?:[.,]\d{1,2})?$/.test(raw))return alert('Nominal tidak valid. Masukkan angka 0 atau lebih.');
- const n=Number(raw.replace(',','.'));
- if(!Number.isFinite(n)||n<0)return alert('Nominal tidak valid.');
+ const raw=v.trim().replace(/^rp\\s*/i,'').replace(/\\s/g,'');
+ if(raw===''||!/^[0-9.,]+$/.test(raw))return alert('Nominal tidak valid. Masukkan angka rupiah 0 atau lebih.');
+ const digits=raw.replace(/[.,]/g,'');
+ const n=Number(digits);
+ if(!Number.isSafeInteger(n)||n<0)return alert('Nominal tidak valid atau terlalu besar.');
  b.remaining=n;b.paid=n===0;b.adjustedAt=today();saveAll();render();
  alert('Sisa tagihan '+m.nama+' untuk '+weekLabel(week)+' berhasil diperbarui menjadi '+fmt(n)+'.');
 }
