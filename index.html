@@ -65,6 +65,28 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 .tabs button{border-color:#39ffb6!important}
 .nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
 .nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
+/* FULLSCREEN ANIME ENERGY REFRESH */
+#refreshAnimeOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(3,38,47,.94),rgba(2,13,28,.97) 48%,rgba(0,5,17,.99));transition:opacity .28s ease,visibility .28s ease}
+#refreshAnimeOverlay.active{visibility:visible;opacity:1;pointer-events:all}
+#refreshAnimeOverlay .anime-grid{position:absolute;inset:-50%;opacity:.2;background-image:linear-gradient(rgba(73,255,222,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(73,255,222,.22) 1px,transparent 1px);background-size:42px 42px;transform:perspective(500px) rotateX(62deg) scale(1.8);animation:animeGridMove 3s linear infinite}
+#refreshAnimeOverlay .anime-beam{position:absolute;width:150vw;height:3px;left:-25vw;top:50%;background:linear-gradient(90deg,transparent,#00eaff,#d8fff9,#00eaff,transparent);box-shadow:0 0 14px #00eaff,0 0 35px #00eaff,0 0 70px #00aaff;transform:rotate(-28deg);animation:animeBeam 1.15s ease-in-out infinite}
+#refreshAnimeOverlay .anime-ring{position:absolute;width:min(78vw,440px);aspect-ratio:1;border:2px solid rgba(70,255,226,.75);border-radius:50%;box-shadow:0 0 15px #00eaff,inset 0 0 18px rgba(0,234,255,.4),0 0 55px rgba(0,234,255,.45);animation:animeRing 2.4s linear infinite}
+#refreshAnimeOverlay .anime-ring.ring-two{width:min(62vw,340px);border-color:rgba(167,110,255,.85);box-shadow:0 0 18px #a76eff,inset 0 0 18px rgba(167,110,255,.35),0 0 55px rgba(167,110,255,.4);animation:animeRingReverse 1.8s linear infinite}
+#refreshAnimeOverlay .anime-core{position:relative;width:94px;height:94px;display:grid;place-items:center;border:2px solid #bafff5;transform:rotate(45deg);background:linear-gradient(135deg,rgba(0,234,255,.3),rgba(117,80,255,.25));box-shadow:0 0 15px #00eaff,0 0 38px #00cfff,0 0 85px rgba(0,234,255,.8),inset 0 0 22px rgba(255,255,255,.35);animation:animeCorePulse .9s ease-in-out infinite}
+#refreshAnimeOverlay .anime-core:before,#refreshAnimeOverlay .anime-core:after{content:"";position:absolute;inset:12px;border:1px solid #d6fff9;box-shadow:0 0 12px #00eaff}
+#refreshAnimeOverlay .anime-core:after{inset:25px;border-color:#c9a7ff;transform:rotate(45deg)}
+#refreshAnimeOverlay .anime-copy{position:absolute;top:calc(50% + 112px);width:100%;padding:0 18px;text-align:center;color:#eaffff;font-weight:900;letter-spacing:3px;text-shadow:0 0 8px #00eaff,0 0 22px #00aaff}
+#refreshAnimeOverlay .anime-copy strong{display:block;font-size:clamp(17px,4vw,25px)}
+#refreshAnimeOverlay .anime-copy small{display:block;margin-top:12px;font-size:10px;letter-spacing:4px;color:#9befff}
+#refreshAnimeOverlay .anime-progress{width:min(220px,65vw);height:3px;margin:18px auto 0;background:rgba(160,240,255,.2);overflow:hidden;box-shadow:0 0 10px rgba(0,234,255,.5)}
+#refreshAnimeOverlay .anime-progress:after{content:"";display:block;width:45%;height:100%;background:#bafff5;box-shadow:0 0 12px #00eaff;animation:animeProgress 1s ease-in-out infinite}
+@keyframes animeGridMove{to{background-position:0 42px,42px 0}}
+@keyframes animeBeam{0%,100%{opacity:.25;transform:translateY(-95px) rotate(-28deg)}50%{opacity:1;transform:translateY(95px) rotate(-28deg)}}
+@keyframes animeRing{to{transform:rotate(360deg) scale(1.08)}}
+@keyframes animeRingReverse{to{transform:rotate(-360deg) scale(.94)}}
+@keyframes animeCorePulse{0%,100%{scale:.82;filter:brightness(.9)}50%{scale:1.12;filter:brightness(1.7)}}
+@keyframes animeProgress{0%{transform:translateX(-110%)}100%{transform:translateX(245%)}}
+@media(prefers-reduced-motion:reduce){#refreshAnimeOverlay *{animation:none!important}}
 /* FLOATING REFRESH SERVER - anime energy effect */
 #refreshServerBtn{
  position:fixed!important;right:18px!important;bottom:92px!important;z-index:9999!important;
@@ -327,6 +349,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 </div>
 
 <button id="refreshServerBtn" type="button" onclick="refreshServer()">⟳ &nbsp; REFRESH SERVER</button>
+<div id="refreshAnimeOverlay" aria-hidden="true"><div class="anime-grid"></div><div class="anime-beam"></div><div class="anime-ring"></div><div class="anime-ring ring-two"></div><div class="anime-core"></div><div class="anime-copy"><strong>AWAKENING SERVER</strong><small>SYNCING • DATABASE • LIVE</small><div class="anime-progress"></div></div></div>
 
 <script>
 'use strict';
@@ -416,7 +439,9 @@ async function syncState(){
 }
 async function refreshAfterChange(){await loadAdminState()}
 async function refreshServer(){
- const btn=$('refreshServerBtn');
+ const btn=$('refreshServerBtn'),overlay=$('refreshAnimeOverlay');
+ const mulaiAnimasi=Date.now();
+ if(overlay){overlay.classList.add('active');overlay.setAttribute('aria-hidden','false')}
  if(btn){
   btn.disabled=true;btn.classList.add('is-refreshing');
   btn.textContent='⚡ REFRESHING...';
@@ -449,6 +474,10 @@ async function refreshServer(){
   setServerStatus('Gagal refresh server: '+e.message,'#dc2626');
   alert('Gagal memperbarui data: '+e.message+'\nSesi login tidak dihapus.');
   if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}
+ }finally{
+  const sisa=Math.max(0,3000-(Date.now()-mulaiAnimasi));
+  if(sisa)await new Promise(resolve=>setTimeout(resolve,sisa));
+  if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true')}
  }
 }
 function setServerStatus(t,color='#64748b'){
