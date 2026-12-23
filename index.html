@@ -564,12 +564,18 @@ function renderLibur(){
 
 function markBillPaid(id,w){
  if(!requireAdmin())return;
- let m=members.find(x=>String(x.id)===String(id)),b=m&&getBills(m)[w];if(!b||b.exempt||b.remaining<=0)return;
- let amount=Number(b.remaining);
- if(!confirm(`Verifikasi pembayaran ${m.nama} sebesar ${fmt(amount)} untuk ${weekLabel(w)}?`))return;
+ const m=members.find(x=>String(x.id)===String(id));
+ const b=m&&getBills(m)[w];
+ if(!m){alert('Data anggota tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ if(!b){alert('Tagihan minggu tersebut tidak ditemukan.');return;}
+ if(b.exempt){alert('Minggu tersebut Libur Kas, tidak perlu diverifikasi.');return;}
+ if(Number(b.remaining)<=0){alert('Tagihan minggu tersebut sudah lunas.');return;}
+ const amount=Number(b.remaining);
+ if(!confirm('Verifikasi pembayaran '+m.nama+' sebesar '+fmt(amount)+' untuk '+weekLabel(w)+'?'))return;
  b.remaining=0;b.paid=true;b.paidAt=today();
  data.unshift({id:Date.now(),jenis:'masuk',nominal:amount,kategori:'Iuran Kas Mingguan',tanggal:today(),nama:m.nama,kelas:m.kelas,metode:'Cash',catatan:'Pembayaran '+weekLabel(w)});
- saveAll();render();alert('Pembayaran berhasil diverifikasi.');
+ saveAll();render();
+ alert('Pembayaran '+m.nama+' berhasil diverifikasi.');
 }
 function adjustBill(id,w){
  if(!requireAdmin())return;
@@ -645,7 +651,7 @@ function renderAnggota(){
    <div style="display:flex;justify-content:space-between;gap:6px"><div><b>👤 ${safe(m.nama)}</b><br><small>${safe(m.kelas)} • ${safe(m.wa||'Nomor HP belum diisi')}</small></div><span class="pill ${cls}">${status}</span></div>
    <p style="font-size:12px;margin-top:8px">Tagihan minggu ini: <b>${cur.exempt?'Rp 0 (Libur Kas)':fmt(cur.remaining)}</b><br>Minggu tertunggak: <b>${unpaid.length}</b> • Total: <b style="color:#dc2626">${fmt(total)}</b></p>
    <div style="margin-top:8px">
-   ${unpaid.map(([x,b])=>`<button class="btn2" onclick="markBillPaid(${m.id},'${x}')">✅ Verifikasi ${safe(x)}</button>`).join('')}
+   ${unpaid.map(([x,b])=>`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi ${safe(x)}</button>`).join('')}
    <button class="btn2" onclick="adjustBill(${m.id},'${w}')">✏️ Ubah minggu ini</button>
    <button class="btn2" onclick="editAnggota(${m.id})">✏️ Edit siswa</button>
    <button class="btn2" onclick="updatePhone(${m.id})">📱 Ubah HP</button>
@@ -656,7 +662,7 @@ function renderAnggota(){
    ${Object.entries(bills).sort((a,b)=>b[0].localeCompare(a[0])).map(([x,b])=>`
    <div class="item" style="font-size:12px;display:block">
     <b>${safe(weekLabel(x))}</b> — ${b.exempt?'<span style="color:#2563eb">🏖️ LIBUR KAS: '+safe(b.holidayName||'Libur')+'</span>':b.remaining===0?'<span style="color:#16a34a">LUNAS</span>':fmt(b.remaining)}
-    ${!b.exempt?`<div><button class="btn2" onclick="adjustBill(${m.id},'${x}')">✏️ Ubah sisa minggu ini</button>${b.remaining>0?`<button class="btn2" onclick="markBillPaid(${m.id},'${x}')">✅ Verifikasi lunas</button>`:''}</div>`:''}
+    ${!b.exempt?`<div><button class="btn2" onclick="adjustBill(${m.id},'${x}')">✏️ Ubah sisa minggu ini</button>${b.remaining>0?`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi lunas</button>`:''}</div>`:''}
    </div>`).join('')}
    </details>
   </div>`;
@@ -812,11 +818,17 @@ function migrate(){
 // Handler hapus akun memakai event delegation agar tetap bekerja di WebView.
 Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid});
 document.addEventListener('click',function(event){
- const button=event.target.closest('[data-hapus-akun]');
- if(!button)return;
- event.preventDefault();
- event.stopPropagation();
- hapusAkunMurid(button.getAttribute('data-hapus-akun'));
+ const deleteButton=event.target.closest('[data-hapus-akun]');
+ if(deleteButton){
+  event.preventDefault();event.stopPropagation();
+  hapusAkunMurid(deleteButton.getAttribute('data-hapus-akun'));
+  return;
+ }
+ const verifyButton=event.target.closest('[data-verifikasi-id]');
+ if(verifyButton){
+  event.preventDefault();event.stopPropagation();
+  markBillPaid(verifyButton.getAttribute('data-verifikasi-id'),verifyButton.getAttribute('data-verifikasi-week'));
+ }
 });
 $('tanggal').value=today();
 $('tglNow').innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
