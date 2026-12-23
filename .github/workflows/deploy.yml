@@ -1,13 +1,6 @@
 name: Deploy UANG KAS Worker
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'src/**'
-      - 'wrangler.toml'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 jobs:
