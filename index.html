@@ -202,6 +202,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
  <div class="box">
   <h3>🧾 Riwayat Kas</h3>
   <input id="cari" placeholder="Cari transaksi..." oninput="render()">
+  <button class="btn2" type="button" onclick="toggleRiwayatPanel('listTransaksi',this)" aria-expanded="true">▾ Lipat Riwayat Transaksi</button>
   <div id="listTransaksi"></div>
   <button class="btn2" onclick="exportCSV()">📥 CSV</button>
   <button class="btn2" onclick="window.print()">🖨️ Print</button>
@@ -279,6 +280,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
  <div class="box">
   <h3>📋 Log Aktivitas Admin</h3>
   <button class="btn2" type="button" data-muat-log>🔄 Muat Log</button>
+  <button class="btn2" type="button" onclick="toggleRiwayatPanel('activityLogs',this)" aria-expanded="true">▾ Lipat Riwayat Aktivitas</button>
   <div id="activityLogs"></div>
  </div>
 </div>
@@ -967,6 +969,18 @@ function render(){
  let q=($('cari').value||'').toLowerCase();
  $('listTransaksi').innerHTML=data.filter(x=>!q||String(x.nama||'').toLowerCase().includes(q)).map(x=>`<div class="item"><span><b>${safe(x.nama)}</b><br><small>${safe(x.tanggal)} • ${safe(x.kategori)} • ${safe(x.kelas)}</small></span><span style="text-align:right"><b style="color:${x.jenis==='masuk'?'#16a34a':'#dc2626'}">${x.jenis==='masuk'?'+':'-'}${fmt(x.nominal)}</b><br>${isAdmin?`<button class="btn2" onclick="editTransaksi(${x.id})">Edit</button><button class="btn2" onclick="hapusTransaksi(${x.id})">Hapus</button>`:''}</span></div>`).join('')||'<div class="empty">Belum ada transaksi.</div>';
  renderAnggota();renderPiket();renderDashboard();
+}
+function toggleRiwayatPanel(id,button){
+ const panel=$(id);
+ if(!panel)return;
+ const hidden=panel.style.display==='none';
+ panel.style.display=hidden?'':'none';
+ if(button){
+  button.setAttribute('aria-expanded',hidden?'true':'false');
+  button.textContent=hidden
+   ?(id==='listTransaksi'?'▾ Buka Riwayat Transaksi':'▾ Buka Riwayat Aktivitas')
+   :(id==='listTransaksi'?'▴ Lipat Riwayat Transaksi':'▴ Lipat Riwayat Aktivitas');
+ }
 }
 function migrate(){
  members.forEach(m=>{m.createdAt||=today();m.weeklyBills||={};m.wa||=''});
