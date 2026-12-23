@@ -594,14 +594,23 @@ function tambahAnggota(){
  members.push(m);ensureBills(m);saveAll();render();$('namaAnggota').value='';$('waAnggota').value='';
 }
 function editAnggota(id){
- if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
- let n=prompt('Nama siswa:',m.nama);if(n===null)return;
- let wa=prompt('Nomor HP:',m.wa||'');if(wa===null)return;
- let k=prompt('Kelas OTKP atau TKR:',m.kelas);
- if(!['OTKP','TKR'].includes((k||'').toUpperCase()))return alert('Kelas tidak valid.');
- m.nama=n.trim();m.wa=wa.trim();m.kelas=k.toUpperCase();
- let u=getUser(m);if(u){u.nama=m.nama;u.wa=m.wa;u.kelas=m.kelas}
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m){alert('Data siswa tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ const n=prompt('Nama siswa:',m.nama);
+ if(n===null)return;
+ if(!n.trim())return alert('Nama siswa tidak boleh kosong.');
+ const wa=prompt('Nomor HP:',m.wa||'');
+ if(wa===null)return;
+ const k=prompt('Kelas (OTKP atau TKR):',m.kelas||'OTKP');
+ if(k===null)return;
+ const kelas=k.trim().toUpperCase();
+ if(!['OTKP','TKR'].includes(kelas))return alert('Kelas harus OTKP atau TKR.');
+ m.nama=n.trim();m.wa=wa.trim();m.kelas=kelas;
+ const u=getUser(m);
+ if(u){u.nama=m.nama;u.wa=m.wa;u.kelas=m.kelas;}
  saveAll();render();
+ alert('Data siswa '+m.nama+' berhasil diperbarui.');
 }
 function hapusAkunMurid(id){
  if(!requireAdmin())return;
@@ -653,7 +662,7 @@ function renderAnggota(){
    <div style="margin-top:8px">
    ${unpaid.map(([x,b])=>`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi ${safe(x)}</button>`).join('')}
    <button class="btn2" onclick="adjustBill(${m.id},'${w}')">✏️ Ubah minggu ini</button>
-   <button class="btn2" onclick="editAnggota(${m.id})">✏️ Edit siswa</button>
+   <button class="btn2" type="button" data-edit-siswa="${String(m.id)}">✏️ Edit siswa</button>
    <button class="btn2" onclick="updatePhone(${m.id})">📱 Ubah HP</button>
    <button class="btn2" onclick="nagih('${safe(m.nama)}','${safe(m.wa)}')">📲 Nagih</button>
    <button class="btn2" style="color:red" type="button" data-hapus-akun="${String(m.id)}">🗑️ Hapus</button>
@@ -828,6 +837,12 @@ document.addEventListener('click',function(event){
  if(verifyButton){
   event.preventDefault();event.stopPropagation();
   markBillPaid(verifyButton.getAttribute('data-verifikasi-id'),verifyButton.getAttribute('data-verifikasi-week'));
+  return;
+ }
+ const editButton=event.target.closest('[data-edit-siswa]');
+ if(editButton){
+  event.preventDefault();event.stopPropagation();
+  editAnggota(editButton.getAttribute('data-edit-siswa'));
  }
 });
 $('tanggal').value=today();
