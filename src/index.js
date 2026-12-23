@@ -864,6 +864,45 @@ async function handle(request, env) {
     });
   }
 
+  // HAPUS RIWAYAT LOGIN TERPILIH SAJA
+  if (path === "/api/admin/login-history" && method === "POST") {
+    const admin = await requireAdmin(request, env.DB);
+
+    if (!admin) {
+      return response({ error: "Akses ditolak." }, 401);
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const ids = [...new Set((Array.isArray(body.ids) ? body.ids : [])
+      .map(id => Number(id))
+      .filter(id => Number.isSafeInteger(id) && id > 0))];
+
+    if (!ids.length) {
+      return response({ error: "Pilih minimal satu riwayat login." }, 400);
+    }
+
+    const placeholders = ids.map(() => "?").join(",");
+    const result = await env.DB.prepare(`
+      DELETE FROM activity_logs
+      WHERE id IN (${placeholders})
+        AND action IN ('LOGIN ADMIN', 'LOGIN SISWA')
+    `).bind(...ids).run();
+
+    const deleted = Number(result.meta?.changes || 0);
+    await logActivity(
+      env.DB,
+      "HAPUS RIWAYAT LOGIN",
+      "Admin",
+      deleted + " riwayat login dihapus"
+    );
+
+    return response({
+      success: true,
+      deleted,
+      message: deleted + " riwayat login berhasil dihapus."
+    });
+  }
+
   return response({
     success: false,
     error: "Endpoint tidak ditemukan.",
