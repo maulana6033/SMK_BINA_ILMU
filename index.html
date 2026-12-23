@@ -399,8 +399,8 @@ async function prosesMurid(){
 
  if(!wa||wa.replace(/\D/g,'').length<9)
   return alert('Nomor HP wajib diisi dan harus valid.');
- if(!pass||pass.length<3)
-  return alert('Sandi minimal 3 karakter.');
+ if(!pass||pass.length<6)
+  return alert('Sandi minimal 6 karakter.');
 
  if(daftar){
   if(!nama)return alert('Nama murid wajib diisi.');
