@@ -858,16 +858,28 @@ function perbaruiJumlahLoginDipilih(){
 }
 async function hapusLoginDipilih(){
  if(!requireAdmin())return;
- const ids=[...document.querySelectorAll('[data-login-log-id]:checked')].map(el=>Number(el.getAttribute('data-login-log-id')));
+ const ids=[...new Set([...document.querySelectorAll('[data-login-log-id]:checked')].map(el=>Number(el.getAttribute('data-login-log-id'))).filter(id=>Number.isSafeInteger(id)&&id>0))];
  if(!ids.length)return alert('Centang riwayat login yang ingin dihapus.');
- if(!confirm('Hapus '+ids.length+' riwayat login yang dipilih? Akun siswa dan data kas tidak akan terhapus.'))return;
+ if(!confirm('HAPUS PERMANEN '+ids.length+' riwayat login? Data akun siswa dan data kas tidak akan terhapus.'))return;
+ const btn=document.querySelector('[data-delete-login-selected]');
+ if(btn){btn.disabled=true;btn.textContent='Menghapus permanen...'}
  try{
   const r=await api('/api/admin/login-history','POST',{ids});
   if(!r.success)throw new Error(r.error||'Server belum mengonfirmasi penghapusan.');
+  // Verifikasi langsung dari D1 melalui endpoint logs yang selalu no-store.
+  const fresh=await api('/api/admin/logs');
+  const freshLogs=fresh.logs||fresh.data?.logs||fresh.data||[];
+  const actionLogin=x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').trim().toUpperCase());
+  const masihAda=(Array.isArray(freshLogs)?freshLogs:[]).some(x=>ids.includes(Number(x.id))&&actionLogin(x));
+  if(masihAda)throw new Error('Server masih mengembalikan riwayat yang dipilih. Penghapusan belum dapat diverifikasi.');
   loginSelectMode=false;
   await muatLog();
-  alert(r.message||((r.deleted||0)+' riwayat login berhasil dihapus permanen.'));
- }catch(e){alert('Gagal menghapus riwayat login: '+e.message)}
+  alert(r.message||((r.deleted||0)+' riwayat login berhasil dihapus permanen dari database.'));
+ }catch(e){
+  alert('Gagal menghapus riwayat login: '+e.message);
+  await muatLog();
+ }finally{
+  if(btn){btn.disabled=false}
 }
 async function muatLog(){
  if(!requireAdmin())return;
@@ -875,7 +887,7 @@ async function muatLog(){
   let r=await api('/api/admin/logs');
   let logs=r.logs||r.data?.logs||r.data||[];
   const daftar=Array.isArray(logs)?logs:[];
-  const jumlahLogin=daftar.filter(x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').toUpperCase())).length;
+  const jumlahLogin=daftar.filter(x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').trim().toUpperCase())).length;
   const tombolMode='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn2" type="button" data-toggle-login-select>'+(loginSelectMode?'↩️ Batal Pilih':'🗑️ Pilih Riwayat Login')+'</button>'+(loginSelectMode?'<button class="btn2" type="button" data-delete-login-selected>Hapus yang Dipilih (<span id="jumlahLoginDipilih">0</span>)</button>':'')+'</div>';
   const isi=daftar.length?daftar.map(x=>{
    const isLogin=['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').toUpperCase());
