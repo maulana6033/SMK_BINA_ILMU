@@ -59,7 +59,20 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/site/index.html");
+
+        // Pertahankan halaman WebView saat Activity dibuat ulang.
+        // localStorage tetap menyimpan sesi login saat halaman perlu dimuat ulang.
+        if (state == null || webView.restoreState(state) == null) {
+            webView.loadUrl("file:///android_asset/site/index.html");
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (webView != null) {
+            webView.saveState(outState);
+        }
+        super.onSaveInstanceState(outState);
     }
 
     @Override
