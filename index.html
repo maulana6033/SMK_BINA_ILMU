@@ -212,6 +212,13 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 </div>
 
 <div id="tab-dashboard">
+ <div class="box" id="papanInfoKas" style="border:1px solid #86efac;background:linear-gradient(135deg,#ecfdf5,#eff6ff)">
+  <h3>📢 PAPAN INFO KAS KELAS</h3>
+  <p id="papanKasJudul" style="font-weight:800;font-size:15px;color:#166534">Uang Kas yang Terkumpul Sekarang</p>
+  <div id="papanKasNominal" style="font-size:30px;font-weight:900;color:#15803d;margin:8px 0">Rp 0</div>
+  <p id="papanKasCatatan" style="font-size:13px;color:#475569">Informasi terbaru dari admin/bendahara.</p>
+  <small id="papanKasWaktu" style="display:block;color:#64748b;margin-top:8px"></small>
+ </div>
  <div class="cards">
   <div class="card"><small>📈 Total Masuk</small><b id="totalMasuk" style="color:#16a34a">Rp 0</b></div>
   <div class="card"><small>📉 Total Keluar</small><b id="totalKeluar" style="color:#dc2626">Rp 0</b></div>
@@ -307,6 +314,13 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   <label>💰 Iuran / Minggu</label><input id="setIuran" type="number" min="0">
   <label>🎯 Target Kas</label><input id="setTarget" type="number" min="0">
   <label>📲 WA Bendahara</label><input id="setWaAdmin">
+  <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0">
+  <h3>📢 Edit Papan Info Dashboard</h3>
+  <label>Judul Info</label><input id="setPapanJudul" placeholder="Uang Kas yang Terkumpul Sekarang">
+  <label>Nominal uang kas terkumpul (Rp)</label><input id="setPapanNominal" type="number" min="0" step="1" placeholder="Contoh: 1500000">
+  <label>Catatan untuk siswa</label><input id="setPapanCatatan" maxlength="240" placeholder="Contoh: Terima kasih sudah membayar kas tepat waktu.">
+  <label><input id="setPapanAktif" type="checkbox" style="width:auto;margin:0 6px 0 0">Tampilkan papan info di dashboard siswa</label>
+  <button class="btn green" type="button" onclick="simpanPapanInfo()">💾 SIMPAN PAPAN INFO</button>
   <button class="btn" onclick="simpanPengaturan()">SIMPAN PENGATURAN</button>
   <button class="btn red" onclick="keluarAdmin()">KELUAR DARI ADMIN</button>
  </div>
@@ -667,7 +681,26 @@ function simpanPengaturan(){
  saveAll();render();
  alert('Pengaturan disimpan. Data akan disinkronkan ke server.');
 }
+function simpanPapanInfo(){
+ if(!requireAdmin())return;
+ const nominalRaw=$('setPapanNominal').value.trim();
+ const nominal=Number(nominalRaw);
+ if(nominalRaw===''||!Number.isSafeInteger(nominal)||nominal<0)return alert('Masukkan nominal kas berupa angka bulat Rp 0 atau lebih.');
+ setting.papanInfo={
+  judul:$('setPapanJudul').value.trim()||'Uang Kas yang Terkumpul Sekarang',
+  nominal,
+  catatan:$('setPapanCatatan').value.trim(),
+  aktif:$('setPapanAktif').checked,
+  diperbarui:new Date().toLocaleString('id-ID')
+ };
+ saveAll();renderPapanInfo();
+ alert('Papan info berhasil disimpan. Perubahan akan disinkronkan ke server dan tampil di dashboard siswa.');
+}
 function renderPengaturan(){
+ $('setPapanJudul').value=setting.papanInfo?.judul||'Uang Kas yang Terkumpul Sekarang';
+ $('setPapanNominal').value=setting.papanInfo?.nominal??'';
+ $('setPapanCatatan').value=setting.papanInfo?.catatan||'';
+ $('setPapanAktif').checked=setting.papanInfo?.aktif!==false;
  $('setNamaKas').value=setting.nama;$('setSubJudul').value=setting.sub;
  $('setAdminNama').value=setting.adminNama;$('setIuran').value=setting.iuran;
  $('setTarget').value=setting.target;$('setWaAdmin').value=setting.waAdmin||'';
@@ -1050,7 +1083,17 @@ function findOwnMember(){
   ||members.find(m=>normal(m.nama)===name)
   ||null;
 }
+function renderPapanInfo(){
+ const p=setting.papanInfo&&typeof setting.papanInfo==='object'?setting.papanInfo:{};
+ const aktif=p.aktif!==false;
+ $('papanInfoKas').style.display=aktif?'':'none';
+ $('papanKasJudul').innerText=String(p.judul||'Uang Kas yang Terkumpul Sekarang');
+ $('papanKasNominal').innerText=fmt(Math.max(0,Number(p.nominal)||0));
+ $('papanKasCatatan').innerText=String(p.catatan||'Informasi terbaru dari admin/bendahara.');
+ $('papanKasWaktu').innerText=p.diperbarui?'Terakhir diperbarui: '+p.diperbarui:'Belum ada pembaruan dari admin.';
+}
 function renderDashboard(){
+ renderPapanInfo();
  if(!currentUser)return;
  $('namaHalo').innerText=currentUser.nama||currentUser.name||'Murid';
  const m=findOwnMember();
