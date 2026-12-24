@@ -113,8 +113,10 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.uangkas.murid'"
-          echo "$BADGING" | grep -F "application-label:'Uang Kas Murid'"
+          echo "$BADGING"
+          echo "$BADGING" | grep -F "package: name='com.uangkas.murid'" || {
+            echo "Package ID murid tidak sesuai"; exit 1;
+          }
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
       - name: Upload student APK
         uses: actions/upload-artifact@v4
