@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import java.net.URLEncoder;
 import android.webkit.WebChromeClient;
 import android.webkit.ConsoleMessage;
 import android.view.ViewGroup;
@@ -46,6 +48,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+
+        webView.addJavascriptInterface(new WhatsAppBridge(), "Android");
 
         webView.setWebViewClient(new WebViewClient() {
             private boolean openExternal(String url) {
@@ -125,6 +129,23 @@ public class MainActivity extends Activity {
             webView.saveState(outState);
         }
         super.onSaveInstanceState(outState);
+    }
+
+    // Jembatan native agar tautan WhatsApp tidak diproses sebagai skema URL oleh WebView.
+    public class WhatsAppBridge {
+        @JavascriptInterface
+        public void openWhatsApp(String phone, String message) {
+            try {
+                String encoded = URLEncoder.encode(message, "UTF-8");
+                Uri uri = Uri.parse("https://wa.me/" + phone + "?text=" + encoded);
+                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                startActivity(intent);
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                    "WhatsApp tidak dapat dibuka. Pastikan WhatsApp tersedia.",
+                    Toast.LENGTH_LONG).show());
+            }
+        }
     }
 
     @Override
