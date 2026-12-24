@@ -22,7 +22,7 @@ jobs:
       - name: Prepare separate student Android app
         shell: bash
         run: |
-          mkdir -p android-murid/app/src/main/assets/site android-murid/app/src/main/java/com/uangkas/murid android-murid/app/src/main/res/drawable
+          mkdir -p android-murid/app/src/main/assets/site android-murid/app/src/main/java/com/uangkas/murid android-murid/app/src/main/res/drawable android-murid/app/src/main/res/mipmap-anydpi android-murid/app/src/main/res/mipmap-anydpi-v26
           cp murid.html android-murid/app/src/main/assets/site/index.html
           cat > android-murid/settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -44,8 +44,8 @@ jobs:
                   applicationId 'com.uangkas.murid'
                   minSdk 21
                   targetSdk 28
-                  versionCode 1
-                  versionName '1.0.0'
+                  versionCode 2
+                  versionName '1.0.1'
               }
           }
           EOF
@@ -60,10 +60,38 @@ jobs:
               <path android:fillColor="#F5FFFC" android:pathData="M42,19h24v5h-24zM48,15h12v4h-12z"/>
           </vector>
           EOF
+          cat > android-murid/app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#071D2B" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#13C99A" android:pathData="M54,7C80,7 101,28 101,54S80,101 54,101 7,80 7,54 28,7 54,7z"/>
+              <path android:fillColor="#F5FFFC" android:pathData="M25,31C36,27 46,29 54,36C62,29 72,27 83,31L83,77C71,73 62,76 54,84C46,76 37,73 25,77z"/>
+              <path android:fillColor="#087F68" android:pathData="M52,37h4v42h-4zM33,41h14v3h-14zM33,50h14v3h-14zM61,41h14v3h-14zM61,50h14v3h-14zM33,59h14v3h-14zM61,59h14v3h-14z"/>
+              <path android:fillColor="#F5FFFC" android:pathData="M43,17h22v5h-22zM48,13h12v4h-12z"/>
+          </vector>
+          EOF
+          cat > android-murid/app/src/main/res/drawable/ic_launcher_background.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#071D2B"/>
+          </shape>
+          EOF
+          cat > android-murid/app/src/main/res/drawable/ic_launcher_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#13C99A" android:pathData="M54,7C80,7 101,28 101,54S80,101 54,101 7,80 7,54 28,7 54,7z"/>
+              <path android:fillColor="#F5FFFC" android:pathData="M25,31C36,27 46,29 54,36C62,29 72,27 83,31L83,77C71,73 62,76 54,84C46,76 37,73 25,77z"/>
+              <path android:fillColor="#087F68" android:pathData="M52,37h4v42h-4zM33,41h14v3h-14zM33,50h14v3h-14zM61,41h14v3h-14zM61,50h14v3h-14zM33,59h14v3h-14zM61,59h14v3h-14z"/>
+              <path android:fillColor="#F5FFFC" android:pathData="M43,17h22v5h-22zM48,13h12v4h-12z"/>
+          </vector>
+          EOF
+          cat > android-murid/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
           cat > android-murid/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
-              <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Uang Kas Murid" android:icon="@drawable/ic_launcher" android:roundIcon="@drawable/ic_launcher" android:usesCleartextTraffic="false">
+              <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Uang Kas Murid" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:usesCleartextTraffic="false">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
