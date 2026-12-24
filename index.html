@@ -218,6 +218,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   <div id="papanKasNominal" style="font-size:30px;font-weight:900;color:#15803d;margin:8px 0">Rp 0</div>
   <p id="papanKasCatatan" style="font-size:13px;color:#475569">Informasi terbaru dari admin/bendahara.</p>
   <small id="papanKasWaktu" style="display:block;color:#64748b;margin-top:8px"></small>
+  <button id="editPapanKasBtn" class="btn2" type="button" onclick="editNominalPapanKas()" style="display:none;margin-top:10px">✏️ EDIT UANG KAS</button>
  </div>
  <div class="cards">
   <div class="card"><small>📈 Total Masuk</small><b id="totalMasuk" style="color:#16a34a">Rp 0</b></div>
@@ -1091,6 +1092,25 @@ function renderPapanInfo(){
  $('papanKasNominal').innerText=fmt(Math.max(0,Number(p.nominal)||0));
  $('papanKasCatatan').innerText=String(p.catatan||'Informasi terbaru dari admin/bendahara.');
  $('papanKasWaktu').innerText=p.diperbarui?'Terakhir diperbarui: '+p.diperbarui:'Belum ada pembaruan dari admin.';
+ const edit=$('editPapanKasBtn');
+ if(edit)edit.style.display=isAdmin?'inline-block':'none';
+}
+function editNominalPapanKas(){
+ if(!requireAdmin())return;
+ const p=setting.papanInfo&&typeof setting.papanInfo==='object'?setting.papanInfo:{};
+ const raw=prompt('Masukkan jumlah uang kas terkumpul (angka Rupiah):',String(Number(p.nominal)||0));
+ if(raw===null)return;
+ const nominal=Number(raw.trim().replace(/[^0-9]/g,''));
+ if(!Number.isSafeInteger(nominal)||nominal<0)return alert('Nominal tidak valid. Masukkan angka Rupiah tanpa tanda minus.');
+ setting.papanInfo={
+  ...p,
+  judul:p.judul||'Uang Kas yang Terkumpul Sekarang',
+  nominal,
+  aktif:p.aktif!==false,
+  diperbarui:new Date().toLocaleString('id-ID')
+ };
+ saveAll();renderPapanInfo();
+ alert('Jumlah uang kas di papan dashboard berhasil diperbarui.');
 }
 function renderDashboard(){
  renderPapanInfo();
