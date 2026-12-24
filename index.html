@@ -910,8 +910,12 @@ function nagih(nama,wa){
  if(!requireAdmin())return;
  let no=nomorWhatsAppIndonesia(wa);
  if(!no||no.length<10||no.length>15)return alert('Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau 628xxxxxxxxxx.');
- let m=findMember(nama),total=m?arrears(m):0;
- let msg=`Halo ${nama}, pengingat iuran kas ${setting.nama}. Total tunggakan kamu ${fmt(total)}. Mohon konfirmasi pembayaran kepada bendahara.`;
+ let m=findMember(nama);
+ if(!m)return alert('Data siswa tidak ditemukan. Muat ulang halaman lalu coba lagi.');
+ const tagihanMingguIni=currentBill(m);
+ const totalMingguIni=tagihanMingguIni.exempt?0:Math.max(0,Number(tagihanMingguIni.remaining)||0);
+ const totalSemuaTunggakan=(m.tunggakanAdmin!==null&&m.tunggakanAdmin!==undefined&&m.tunggakanAdmin!==''&&Number.isFinite(Number(m.tunggakanAdmin)))?Math.max(0,Number(m.tunggakanAdmin)):arrears(m);
+ let msg=`Halo ${nama}, pengingat iuran kas ${setting.nama}.\n\nTunggakan minggu ini: ${fmt(totalMingguIni)}.\nTotal seluruh tunggakan: ${fmt(totalSemuaTunggakan)}.\n\nMohon konfirmasi pembayaran kepada bendahara.`;
  const url='https://wa.me/'+no+'?text='+encodeURIComponent(msg);
  // Di APK gunakan jembatan Android; di browser buka tautan HTTPS WhatsApp.
  if(window.Android && typeof window.Android.openWhatsApp==='function'){
