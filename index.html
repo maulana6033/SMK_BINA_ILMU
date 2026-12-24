@@ -191,8 +191,7 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
  <div style="font-size:36px">🏫</div>
  <h1 id="judulSekolah">SMK BINA ILMU</h1>
  <p id="namaKas">Uang Kas Sekolah</p>
- <div class="saldo-big" id="saldo">Rp 0</div>
- <p>Saldo Kas • <span id="tglNow"></span></p>
+ <p>Tanggal hari ini • <span id="tglNow"></span></p>
  <div style="text-align:left;margin-top:12px;background:#ffffff30;padding:12px;border-radius:12px">
   <div style="display:flex;justify-content:space-between;font-size:12px">
    <span>🎯 Target: <b id="targetLabel"></b></span><b id="targetPersen">0%</b>
@@ -458,6 +457,10 @@ function addDays(s,n){let d=dateObj(s);d.setDate(d.getDate()+n);return dateStr(d
 function weekStart(s){let d=dateObj(s),day=d.getDay();d.setDate(d.getDate()-(day===0?6:day-1));return dateStr(d)}
 function weekEnd(s){return addDays(s,6)}
 function weekLabel(w){return dateObj(w).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+' – '+dateObj(weekEnd(w)).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function updateTanggalHeader(){
+ const el=$('tglNow');
+ if(el)el.innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
 function requireAdmin(){if(!isAdmin){alert('Fitur ini hanya untuk Admin.');return false}return true}
 
 async function api(path,method='GET',body=null,token=getToken()){
@@ -1244,7 +1247,7 @@ function renderDashboard(){
 function render(){
  let masuk=data.filter(x=>x.jenis==='masuk').reduce((s,x)=>s+Number(x.nominal||0),0),keluar=data.filter(x=>x.jenis==='keluar').reduce((s,x)=>s+Number(x.nominal||0),0),saldo=masuk-keluar;
  $('judulSekolah').innerText=setting.nama;$('namaKas').innerText=setting.sub;
- $('saldo').innerText=fmt(saldo);$('totalMasuk').innerText=fmt(masuk);$('totalKeluar').innerText=fmt(keluar);
+ updateTanggalHeader();$('totalMasuk').innerText=fmt(masuk);$('totalKeluar').innerText=fmt(keluar);
  $('totalAnggota').innerText=members.length+' Siswa';
  $('totalTunggakan').innerText=fmt(members.reduce((s,m)=>s+arrears(m),0));
  let target=Number(setting.target)||0;
@@ -1317,7 +1320,8 @@ document.addEventListener('change',function(event){
  if(event.target.matches('[data-login-log-id]'))perbaruiJumlahLoginDipilih();
 });
 $('tanggal').value=today();
-$('tglNow').innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+updateTanggalHeader();
+setInterval(updateTanggalHeader,60000);
 loginUI();render();showTab('dashboard');checkServer();pulihkanSesiPerangkat();
 </script>
 </body>
