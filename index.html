@@ -912,7 +912,7 @@ function nagih(nama,wa){
  if(!no||no.length<10||no.length>15)return alert('Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau 628xxxxxxxxxx.');
  let m=findMember(nama),total=m?arrears(m):0;
  let msg=`Halo ${nama}, pengingat iuran kas ${setting.nama}. Total tunggakan kamu ${fmt(total)}. Mohon konfirmasi pembayaran kepada bendahara.`;
- window.open('https://wa.me/'+no+'?text='+encodeURIComponent(msg),'_blank');
+ const url='https://wa.me/'+no+'?text='+encodeURIComponent(msg);\n // Navigasi pada tab yang sama agar WebView Android dapat meneruskan tautan ke aplikasi WhatsApp.\n window.location.href=url;
 }
 function nagihSemua(){
  if(!requireAdmin())return;
