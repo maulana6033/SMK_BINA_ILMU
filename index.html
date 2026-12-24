@@ -224,16 +224,17 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   <div style="background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid #bfdbfe;border-radius:14px;padding:13px;margin-bottom:12px;color:#172033">
    <small style="color:#475569">Halo, <b id="namaHalo">Murid</b> • Status minggu ini</small>
    <div id="statusSaya" style="font-size:19px;font-weight:900;margin:7px 0">-</div>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    <div style="background:#ffffffc9;border-radius:10px;padding:9px"><small>Minggu belum lunas</small><b id="tunggakanSaya" style="display:block;font-size:18px">0</b></div>
-    <div style="background:#ffffffc9;border-radius:10px;padding:9px"><small>Total harus dibayar</small><b id="nominalTunggakanSaya" style="display:block;font-size:18px;color:#dc2626">Rp 0</b></div>
+   <div style="background:#ffffffc9;border-radius:10px;padding:12px">
+    <small>Total seluruh tunggakan pribadi (dicatat admin)</small>
+    <b id="nominalTunggakanSaya" style="display:block;font-size:25px;color:#dc2626;margin-top:4px">Rp 0</b>
+    <small id="tunggakanSaya" style="display:block;color:#64748b;margin-top:4px">Menunggu pencatatan admin</small>
    </div>
    <p style="font-size:12px;margin-top:9px;color:#475569">Iuran minggu ini: <b id="iuranSaya">Rp 0</b></p>
   </div>
-  <h3 style="margin-bottom:5px">🧾 Rincian Tunggakan Saya</h3>
-  <p style="font-size:12px;color:#64748b;margin-bottom:8px">Daftar periode yang belum dibayar pada akun ini.</p>
+  <h3 style="margin-bottom:5px">🔒 Catatan Tunggakan</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:8px">Nominal ini hanya dapat ditetapkan atau diubah oleh admin. Murid tidak memiliki tombol untuk mengeditnya.</p>
   <div id="daftarTunggakanSaya"></div>
-  <button class="btn2" type="button" onclick="refreshServer()">⟳ Perbarui status tunggakan</button>
+  <button class="btn2" type="button" onclick="refreshServer()">⟳ Perbarui dashboard</button>
  </div>
  <div class="box"><h3>📊 Ringkasan Bulan Ini</h3><div id="ringkasanDash"></div></div>
  <div class="box"><h3>🕐 Transaksi Terakhir</h3><div id="terakhirDash"></div></div>
@@ -724,6 +725,22 @@ function markBillPaid(id,w){
  saveAll();render();
  alert('Pembayaran '+m.nama+' berhasil diverifikasi.');
 }
+function setTotalTunggakan(id){
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m)return alert('Data siswa tidak ditemukan.');
+ const awal=m.tunggakanAdmin==null?'':String(m.tunggakanAdmin);
+ const v=prompt('Masukkan TOTAL seluruh tunggakan pribadi siswa '+m.nama+'. Angka ini hanya berubah melalui admin. Masukkan 0 jika sudah tidak memiliki tunggakan.',awal);
+ if(v===null)return;
+ const raw=v.trim().replace(/^rp\\s*/i,'').replace(/[.\\s]/g,'').replace(/,/g,'');
+ if(raw===''||!/^[0-9]+$/.test(raw))return alert('Nominal tidak valid. Masukkan angka rupiah 0 atau lebih.');
+ const n=Number(raw);
+ if(!Number.isSafeInteger(n)||n<0)return alert('Nominal tidak valid atau terlalu besar.');
+ m.tunggakanAdmin=n;
+ saveAll();
+ render();
+ alert('Total tunggakan '+m.nama+' berhasil dicatat: '+fmt(n)+'. Dashboard akun siswa akan menampilkan angka ini setelah data terbaru dimuat.');
+}
 function adjustBill(id,w){
  if(!requireAdmin())return;
  const m=members.find(x=>String(x.id)===String(id));
@@ -816,8 +833,9 @@ function renderAnggota(){
   let cls=cur.exempt?'holiday':cur.remaining===0?'':'no';
   return `<div class="member">
    <div style="display:flex;justify-content:space-between;gap:6px"><div><b>👤 ${safe(m.nama)}</b><br><small>${safe(m.kelas)} • ${safe(m.wa||'Nomor HP belum diisi')}</small></div><span class="pill ${cls}">${status}</span></div>
-   <p style="font-size:12px;margin-top:8px">Tagihan minggu ini: <b>${cur.exempt?'Rp 0 (Libur Kas)':fmt(cur.remaining)}</b><br>Minggu tertunggak: <b>${unpaid.length}</b> • Total: <b style="color:#dc2626">${fmt(total)}</b></p>
+   <p style="font-size:12px;margin-top:8px">Tagihan minggu ini: <b>${cur.exempt?'Rp 0 (Libur Kas)':fmt(cur.remaining)}</b><br>Total tunggakan yang dicatat admin: <b style="color:#dc2626">${m.tunggakanAdmin==null?'Belum dicatat':fmt(m.tunggakanAdmin)}</b></p>
    <div style="margin-top:8px">
+   <button class="btn2" type="button" data-set-total-arrears="${String(m.id)}">✏️ Atur total tunggakan pribadi</button>
    ${unpaid.map(([x,b])=>`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi ${safe(x)}</button>`).join('')}
    <button class="btn2" type="button" data-adjust-bill-id="${String(m.id)}" data-adjust-bill-week="${String(w)}">✏️ Ubah minggu ini</button>
    <button class="btn2" type="button" data-edit-siswa="${String(m.id)}" onclick="editAnggota(this.dataset.editSiswa)">✏️ Edit siswa</button>
@@ -1043,24 +1061,20 @@ function renderDashboard(){
   $('iuranSaya').innerText='—';
   $('daftarTunggakanSaya').innerHTML='<div class="empty">Akun ini belum terhubung dengan data anggota. Hubungi admin/bendahara untuk mencocokkan akun.</div>';
  }else{
-  const unpaid=getUnpaid(m),bill=currentBill(m),total=arrears(m);
+  const bill=currentBill(m);
+  const sudahDicatat=Number.isSafeInteger(Number(m.tunggakanAdmin))&&m.tunggakanAdmin!==null&&m.tunggakanAdmin!==''&&Number(m.tunggakanAdmin)>=0;
+  const total=sudahDicatat?Number(m.tunggakanAdmin):null;
   $('statusSaya').innerHTML=bill.exempt
    ?'<span style="color:#2563eb">🏖️ LIBUR KAS</span>'
    :Number(bill.remaining)>0
     ?'<span style="color:#dc2626">● BELUM LUNAS</span>'
     :'<span style="color:#16a34a">✓ LUNAS</span>';
   $('iuranSaya').innerText=fmt(bill.exempt?0:bill.due);
-  $('tunggakanSaya').innerText=unpaid.length+' minggu';
-  $('nominalTunggakanSaya').innerText=fmt(total);
-  $('daftarTunggakanSaya').innerHTML=unpaid.length
-   ?unpaid.map(([week,item])=>{
-     const isCurrent=week===weekStart(today());
-     return `<div class="item" style="align-items:center">
-      <span><b>${safe(weekLabel(week))}</b><br><small style="color:#64748b">${isCurrent?'Tagihan minggu ini':'Tunggakan minggu sebelumnya'}</small></span>
-      <b style="color:#dc2626;white-space:nowrap">${fmt(item.remaining)}</b>
-     </div>`;
-    }).join('')
-   :'<div style="padding:13px;border-radius:12px;background:#f0fdf4;color:#15803d;font-weight:700">🎉 Tidak ada tunggakan. Semua tagihan akun ini sudah lunas.</div>';
+  $('tunggakanSaya').innerText=sudahDicatat?'Terakhir dicatat oleh admin':'Belum ditetapkan oleh admin';
+  $('nominalTunggakanSaya').innerText=sudahDicatat?fmt(total):'Belum dicatat';
+  $('daftarTunggakanSaya').innerHTML=sudahDicatat
+   ?'<div style="padding:12px;border-radius:12px;background:#eff6ff;color:#1e40af">Nominal di atas adalah total tunggakan pribadi yang ditetapkan admin. Perubahan tagihan mingguan tidak mengubah angka ini secara otomatis.</div>'
+   :'<div style="padding:12px;border-radius:12px;background:#fff7ed;color:#9a3412">Belum ada total tunggakan yang dicatat admin untuk akun ini.</div>';
  }
  let bln=today().slice(0,7),mi=data.filter(x=>x.jenis==='masuk'&&String(x.tanggal||'').startsWith(bln)).reduce((s,x)=>s+Number(x.nominal||0),0),ke=data.filter(x=>x.jenis==='keluar'&&String(x.tanggal||'').startsWith(bln)).reduce((s,x)=>s+Number(x.nominal||0),0);
  $('ringkasanDash').innerHTML=`Pemasukan: <b>${fmt(mi)}</b><br>Pengeluaran: <b>${fmt(ke)}</b><br>Saldo bulan ini: <b>${fmt(mi-ke)}</b>`;
@@ -1116,6 +1130,12 @@ document.addEventListener('click',function(event){
  if(deleteButton){
   event.preventDefault();event.stopPropagation();
   hapusAkunMurid(deleteButton.getAttribute('data-hapus-akun'));
+  return;
+ }
+ const totalArrearsButton=event.target.closest('[data-set-total-arrears]');
+ if(totalArrearsButton){
+  event.preventDefault();event.stopPropagation();
+  setTotalTunggakan(totalArrearsButton.getAttribute('data-set-total-arrears'));
   return;
  }
  const adjustButton=event.target.closest('[data-adjust-bill-id]');
