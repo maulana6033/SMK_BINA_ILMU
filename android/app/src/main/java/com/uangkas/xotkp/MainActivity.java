@@ -1,6 +1,6 @@
 package com.uangkas.xotkp;
 
-import android.app.Activity;
+import android.app.Activity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport android.content.ActivityNotFoundException;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -46,6 +46,56 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebViewClient(new WebViewClient() {
+            private boolean openExternal(String url) {
+                if (url == null) return false;
+                String lower = url.toLowerCase();
+                if (lower.startsWith("https://wa.me/")
+                    || lower.startsWith("http://wa.me/")
+                    || lower.startsWith("https://api.whatsapp.com/")
+                    || lower.startsWith("whatsapp://")
+                    || lower.startsWith("intent://")) {
+                    try {
+                        Intent intent;
+                        if (lower.startsWith("intent://")) {
+                            intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                            if (intent.resolveActivity(getPackageManager()) != null) {
+                                startActivity(intent);
+                                return true;
+                            }
+                            String fallback = intent.getStringExtra("browser_fallback_url");
+                            if (fallback != null) {
+                                viewLoadFallback(fallback);
+                                return true;
+                            }
+                        } else {
+                            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                            startActivity(intent);
+                            return true;
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this,
+                            "WhatsApp tidak dapat dibuka. Pastikan WhatsApp tersedia.",
+                            Toast.LENGTH_LONG).show();
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            private void viewLoadFallback(String url) {
+                if (webView != null) webView.loadUrl(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return openExternal(request.getUrl().toString());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openExternal(url);
+            }
+
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         WebResourceError error) {
