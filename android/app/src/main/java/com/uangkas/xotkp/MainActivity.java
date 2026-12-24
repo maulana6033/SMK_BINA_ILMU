@@ -1,6 +1,8 @@
 package com.uangkas.xotkp;
 
-import android.app.Activity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport android.content.ActivityNotFoundException;
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
