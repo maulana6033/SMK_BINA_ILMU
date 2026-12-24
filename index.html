@@ -296,7 +296,11 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   <div id="listAnggota"></div>
   <button class="btn orange" onclick="nagihSemua()">📲 NAGIH SEMUA BELUM LUNAS</button>
  </div>
- <div class="box"><h3>👤 Pengelolaan Akun Murid</h3><div id="listAkunMurid"></div></div>
+ <div class="box">
+  <h3>👤 Pengelolaan Akun Murid</h3>
+  <button class="btn2" id="toggleSemuaAkun" type="button" onclick="toggleSemuaAkunMurid()">📂 BUKA SEMUA AKUN</button>
+  <div id="listAkunMurid"></div>
+ </div>
  <div class="box"><h3>📊 Rekap Per Kelas</h3><div id="rekapKelas"></div></div>
 </div>
 
@@ -989,9 +993,19 @@ function renderAnggota(){
  }).join(''):'<div class="empty">Belum ada anggota.</div>';
  let per={};members.forEach(m=>{let k=m.kelas||'Lainnya';per[k]??={j:0,l:0};per[k].j++;if(currentBill(m).exempt||currentBill(m).remaining===0)per[k].l++});
  $('rekapKelas').innerHTML=Object.entries(per).map(([k,v])=>`<div class="item"><b>${safe(k)}</b><span>${v.l}/${v.j} lunas / libur</span></div>`).join('')||'Belum ada data';
- $('listAkunMurid').innerHTML=users.map(u=>{let m=members.find(x=>x.id===u.memberId)||findMember(u.nama);return `<div class="member"><b>${safe(u.nama)}</b><br><small>${safe(u.kelas)} • ${safe(u.wa||'')}</small>${m?`<button class="btn2" onclick="updatePhone(${m.id})">Ubah HP</button><button class="btn2" type="button" data-hapus-akun="${String(m.id)}">Hapus akun</button>`:''}</div>`}).join('')||'<div class="empty">Belum ada akun murid.</div>';
+ $('listAkunMurid').innerHTML=users.map((u,i)=>{let m=members.find(x=>String(x.id)===String(u.memberId))||findMember(u.nama);return `<details class="member akun-lipat"><summary style="cursor:pointer;font-weight:700;padding:5px 0">${safe(u.nama)} <small style="font-weight:400;color:#64748b">• ${safe(u.kelas||'')}</small></summary><div style="padding:8px 0 2px"><small>${safe(u.wa||'Nomor HP belum diisi')}</small>${m?`<div><button class="btn2" onclick="updatePhone(${m.id})">Ubah HP</button><button class="btn2" type="button" data-hapus-akun="${String(m.id)}">Hapus akun</button></div>`:''}</div></details>`}).join('')||'<div class="empty">Belum ada akun murid.</div>';
+ const toggle=$('toggleSemuaAkun');
+ if(toggle)toggle.innerText='📂 BUKA SEMUA AKUN';
 }
 
+function toggleSemuaAkunMurid(){
+ const items=[...document.querySelectorAll('#listAkunMurid details.akun-lipat')];
+ if(!items.length)return;
+ const bukaSemua=items.some(item=>!item.open);
+ items.forEach(item=>item.open=bukaSemua);
+ const btn=$('toggleSemuaAkun');
+ if(btn)btn.innerText=bukaSemua?'📁 LIPAT SEMUA AKUN':'📂 BUKA SEMUA AKUN';
+}
 function simpanTransaksi(){
  if(!requireAdmin())return;
  let n=Number($('nominal').value),nama=$('namaTransaksi').value.trim();
