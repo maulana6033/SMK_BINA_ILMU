@@ -325,7 +325,8 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
  </div>
  <div class="box">
   <h3>📋 Log Aktivitas Admin</h3>
-  <div id="activityLogs"><div class="empty">Log aktivitas dimuat otomatis saat halaman Admin dibuka.</div></div>
+  <button class="btn2" id="toggleActivityLogsBtn" type="button" onclick="toggleLogAktivitasAdmin()">▸ BUKA LOG AKTIVITAS</button>
+  <div id="activityLogs" class="hidden"><div class="empty">Log aktivitas dimuat otomatis saat halaman Admin dibuka.</div></div>
  </div>
 </div>
 
@@ -1127,6 +1128,13 @@ async function hapusRiwayatTransaksi(){
   alert(r.message||'Riwayat transaksi berhasil dihapus permanen. Data anggota dan tagihan tetap aman.');
  }catch(e){alert('Gagal menghapus riwayat transaksi: '+e.message)}
  finally{if(btn){btn.disabled=false;btn.textContent='🧾 Hapus Permanen Riwayat Transaksi'}}
+}
+function toggleLogAktivitasAdmin(){
+ const area=$('activityLogs'),btn=$('toggleActivityLogsBtn');
+ if(!area||!btn)return;
+ const buka=area.classList.contains('hidden');
+ area.classList.toggle('hidden',!buka);
+ btn.textContent=buka?'▾ LIPAT LOG AKTIVITAS':'▸ BUKA LOG AKTIVITAS';
 }
 async function muatLog(){
  if(!requireAdmin())return;
