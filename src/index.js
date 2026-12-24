@@ -686,13 +686,6 @@ async function handle(request, env) {
 
     const result = await saveState(env.DB, body.state);
 
-    await logActivity(
-      env.DB,
-      "SIMPAN DATA GLOBAL",
-      "Admin",
-      "Data aplikasi diperbarui"
-    );
-
     return response({
       success: true,
       version: result.version,
@@ -709,12 +702,6 @@ async function handle(request, env) {
     }
 
     const result = await getState(env.DB);
-
-    await logActivity(
-      env.DB,
-      "BACKUP GLOBAL",
-      "Admin"
-    );
 
     return response({
       success: true,
@@ -745,13 +732,6 @@ async function handle(request, env) {
     }
 
     await saveState(env.DB, body.state);
-
-    await logActivity(
-      env.DB,
-      "RESTORE GLOBAL",
-      "Admin",
-      "Backup dipulihkan"
-    );
 
     return response({
       success: true,
@@ -803,13 +783,6 @@ async function handle(request, env) {
       env.DB.prepare("DELETE FROM student_accounts")
     ]);
 
-    await logActivity(
-      env.DB,
-      "RESET GLOBAL",
-      "Admin",
-      "Data siswa, transaksi, tagihan, jadwal, dan libur kas direset"
-    );
-
     return response({
       success: true,
       message: "Reset Global berhasil. Pengaturan sekolah dipertahankan dan target direset."
@@ -831,26 +804,30 @@ async function handle(request, env) {
 
     await saveState(env.DB, state);
 
-    await logActivity(
-      env.DB,
-      "RESET TARGET",
-      "Admin",
-      "Target kas direset tanpa menghapus transaksi"
-    );
-
     return response({
       success: true,
       message: "Target berhasil direset. Transaksi tidak berubah."
     });
   }
 
-  // LOG AKTIVITAS
+  // LOG AKTIVITAS: bersihkan permanen catatan administratif yang tidak perlu ditampilkan.
   if (path === "/api/admin/logs" && method === "GET") {
     const admin = await requireAdmin(request, env.DB);
+    if (!admin) return response({ error: "Akses ditolak." }, 401);
 
-    if (!admin) {
-      return response({ error: "Akses ditolak." }, 401);
-    }
+    // Hapus juga entri lama dari versi sebelumnya agar tidak tertinggal.
+    await env.DB.prepare(`
+      DELETE FROM activity_logs
+      WHERE UPPER(TRIM(action)) IN (
+        'HAPUS DATA KAS',
+        'HAPUS RIWAYAT TRANSAKSI',
+        'SIMPAN DATA GLOBAL',
+        'RESET GLOBAL',
+        'BACKUP GLOBAL',
+        'RESTORE GLOBAL',
+        'RESET TARGET'
+      )
+    `).run();
 
     const result = await env.DB.prepare(`
       SELECT id, action, actor, details, created_at
@@ -859,10 +836,7 @@ async function handle(request, env) {
       LIMIT 200
     `).all();
 
-    return response({
-      success: true,
-      logs: result.results || []
-    });
+    return response({ success: true, logs: result.results || [] });
   }
 
   // HAPUS SEMUA RIWAYAT LOGIN SISWA DAN ADMIN, TANPA MENGHAPUS AKUN/SESI
@@ -913,13 +887,6 @@ async function handle(request, env) {
       return response({ success: false, error: "Verifikasi gagal: riwayat transaksi masih tersimpan." }, 500);
     }
 
-    await logActivity(
-      env.DB,
-      "HAPUS RIWAYAT TRANSAKSI",
-      "Admin",
-      deleted + " transaksi dihapus; akun, anggota, sesi, pengaturan, dan tagihan mingguan dipertahankan."
-    );
-
     return response({
       success: true,
       deleted_transactions: deleted,
@@ -946,7 +913,6 @@ async function handle(request, env) {
       weeklyBills: {}
     }));
     await saveState(env.DB, state);
-    await logActivity(env.DB, "HAPUS DATA KAS", "Admin", transactionCount + " transaksi dan tagihan mingguan dikosongkan; akun dipertahankan");
     return response({ success:true, deleted_transactions:transactionCount, message:"Data transaksi dan tagihan kas berhasil dikosongkan. Akun admin, akun siswa, daftar anggota, dan riwayat login tetap dipertahankan." });
   }
 
