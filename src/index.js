@@ -892,6 +892,42 @@ async function handle(request, env) {
     return response({ success:true, deleted, message: deleted + " riwayat login siswa/admin berhasil dihapus permanen. Akun tetap aman." });
   }
 
+  // HAPUS HANYA RIWAYAT TRANSAKSI. Tagihan, akun, anggota, sesi, dan pengaturan dipertahankan.
+  if (path === "/api/admin/clear-transaction-history" && method === "POST") {
+    const admin = await requireAdmin(request, env.DB);
+    if (!admin) return response({ error: "Akses ditolak." }, 401);
+    const body = await request.json().catch(() => ({}));
+    if (body.confirmation !== "HAPUS RIWAYAT TRANSAKSI") {
+      return response({ error: "Konfirmasi penghapusan tidak cocok." }, 400);
+    }
+
+    const current = await getState(env.DB);
+    const state = normalizeState(current.state || {});
+    const deleted = Array.isArray(state.data) ? state.data.length : 0;
+    state.data = [];
+
+    await saveState(env.DB, state);
+    const verified = await getState(env.DB);
+    const remaining = Array.isArray(verified.state?.data) ? verified.state.data.length : 0;
+    if (remaining !== 0) {
+      return response({ success: false, error: "Verifikasi gagal: riwayat transaksi masih tersimpan." }, 500);
+    }
+
+    await logActivity(
+      env.DB,
+      "HAPUS RIWAYAT TRANSAKSI",
+      "Admin",
+      deleted + " transaksi dihapus; akun, anggota, sesi, pengaturan, dan tagihan mingguan dipertahankan."
+    );
+
+    return response({
+      success: true,
+      deleted_transactions: deleted,
+      remaining_transactions: remaining,
+      message: deleted + " riwayat transaksi berhasil dihapus permanen. Akun, anggota, sesi login, pengaturan, dan tagihan mingguan tetap aman."
+    });
+  }
+
   // HAPUS TRANSAKSI DAN TAGIHAN KAS, PERTAHANKAN IDENTITAS/AKUN
   if (path === "/api/admin/clear-kas-data" && method === "POST") {
     const admin = await requireAdmin(request, env.DB);
