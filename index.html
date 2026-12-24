@@ -732,7 +732,7 @@ function setTotalTunggakan(id){
  const awal=m.tunggakanAdmin==null?'':String(m.tunggakanAdmin);
  const v=prompt('Masukkan TOTAL seluruh tunggakan pribadi siswa '+m.nama+'. Angka ini hanya berubah melalui admin. Masukkan 0 jika sudah tidak memiliki tunggakan.',awal);
  if(v===null)return;
- const raw=v.trim().replace(/^rp\\s*/i,'').replace(/[.\\s]/g,'').replace(/,/g,'');
+ const raw=v.trim().replace(/^rp\s*/i,'').replace(/[.\s]/g,'').replace(/,/g,'');
  if(raw===''||!/^[0-9]+$/.test(raw))return alert('Nominal tidak valid. Masukkan angka rupiah 0 atau lebih.');
  const n=Number(raw);
  if(!Number.isSafeInteger(n)||n<0)return alert('Nominal tidak valid atau terlalu besar.');
