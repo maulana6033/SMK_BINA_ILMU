@@ -1,0 +1,125 @@
+name: Build Uang Kas Murid APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'murid.html'
+      - '.github/workflows/build-murid-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare separate student Android app
+        shell: bash
+        run: |
+          mkdir -p android-murid/app/src/main/assets/site android-murid/app/src/main/java/com/uangkas/murid
+          cp murid.html android-murid/app/src/main/assets/site/index.html
+          cat > android-murid/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = 'UangKasMurid'
+          include ':app'
+          EOF
+          cat > android-murid/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+          cat > android-murid/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.uangkas.murid'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.uangkas.murid'
+                  minSdk 21
+                  targetSdk 28
+                  versionCode 1
+                  versionName '1.0.0'
+              }
+          }
+          EOF
+          cat > android-murid/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Uang Kas Murid" android:usesCleartextTraffic="false">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > android-murid/app/src/main/java/com/uangkas/murid/MainActivity.java <<'EOF'
+          package com.uangkas.murid;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebSettings;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+          import android.view.ViewGroup;
+          public class MainActivity extends Activity {
+              private WebView webView;
+              @Override public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  webView = new WebView(this);
+                  webView.setLayoutParams(new ViewGroup.LayoutParams(-1, -1));
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setAllowFileAccess(true);
+                  s.setLoadsImagesAutomatically(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient());
+                  setContentView(webView);
+                  if (state == null || webView.restoreState(state) == null)
+                      webView.loadUrl("file:///android_asset/site/index.html");
+              }
+              @Override protected void onSaveInstanceState(Bundle out) {
+                  if (webView != null) webView.saveState(out);
+                  super.onSaveInstanceState(out);
+              }
+              @Override public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }
+              @Override protected void onDestroy() {
+                  if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
+                  super.onDestroy();
+              }
+          }
+          EOF
+      - name: Build student APK
+        working-directory: android-murid
+        run: gradle --no-daemon clean assembleDebug
+      - name: Verify student APK package and signature
+        shell: bash
+        run: |
+          APK="android-murid/app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.uangkas.murid'"
+          echo "$BADGING" | grep -F "application-label:'Uang Kas Murid'"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+      - name: Upload student APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Uang-Kas-Murid-APK
+          path: android-murid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
