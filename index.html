@@ -66,82 +66,44 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 .nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
 .nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
 
-/* FULLSCREEN ANIME ENERGY REFRESH */
-#refreshAnimeOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(3,38,47,.94),rgba(2,13,28,.97) 48%,rgba(0,5,17,.99));transition:opacity .28s ease,visibility .28s ease}
+/* PREMIUM EMERALD SYNC — animasi tenang, bersih, tidak berlebihan */
+#refreshAnimeOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 44%,rgba(10,65,48,.94),rgba(5,20,19,.97) 48%,rgba(3,12,13,.99));transition:opacity .25s ease,visibility .25s ease}
 #refreshAnimeOverlay.active{visibility:visible;opacity:1;pointer-events:all}
-#refreshAnimeOverlay .anime-grid{position:absolute;inset:-50%;opacity:.2;background-image:linear-gradient(rgba(73,255,222,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(73,255,222,.22) 1px,transparent 1px);background-size:42px 42px;transform:perspective(500px) rotateX(62deg) scale(1.8);animation:animeGridMove 3s linear infinite}
-#refreshAnimeOverlay .anime-beam{position:absolute;width:150vw;height:3px;left:-25vw;top:50%;background:linear-gradient(90deg,transparent,#00eaff,#d8fff9,#00eaff,transparent);box-shadow:0 0 14px #00eaff,0 0 35px #00eaff,0 0 70px #00aaff;transform:rotate(-28deg);animation:animeBeam 1.15s ease-in-out infinite}
-#refreshAnimeOverlay .anime-ring{position:absolute;width:min(78vw,440px);aspect-ratio:1;border:2px solid rgba(70,255,226,.75);border-radius:50%;box-shadow:0 0 15px #00eaff,inset 0 0 18px rgba(0,234,255,.4),0 0 55px rgba(0,234,255,.45);animation:animeRing 2.4s linear infinite}
-#refreshAnimeOverlay .anime-ring.ring-two{width:min(62vw,340px);border-color:rgba(167,110,255,.85);box-shadow:0 0 18px #a76eff,inset 0 0 18px rgba(167,110,255,.35),0 0 55px rgba(167,110,255,.4);animation:animeRingReverse 1.8s linear infinite}
-#refreshAnimeOverlay .anime-core{position:relative;width:94px;height:94px;display:grid;place-items:center;border:2px solid #bafff5;transform:rotate(45deg);background:linear-gradient(135deg,rgba(0,234,255,.3),rgba(117,80,255,.25));box-shadow:0 0 15px #00eaff,0 0 38px #00cfff,0 0 85px rgba(0,234,255,.8),inset 0 0 22px rgba(255,255,255,.35);animation:animeCorePulse .9s ease-in-out infinite}
-#refreshAnimeOverlay .anime-core:before,#refreshAnimeOverlay .anime-core:after{content:"";position:absolute;inset:12px;border:1px solid #d6fff9;box-shadow:0 0 12px #00eaff}
-#refreshAnimeOverlay .anime-core:after{inset:25px;border-color:#c9a7ff;transform:rotate(45deg)}
-#refreshAnimeOverlay .anime-copy{position:absolute;top:calc(50% + 112px);width:100%;padding:0 18px;text-align:center;color:#eaffff;font-weight:900;letter-spacing:3px;text-shadow:0 0 8px #00eaff,0 0 22px #00aaff}
-#refreshAnimeOverlay .anime-copy strong{display:block;font-size:clamp(17px,4vw,25px)}
-#refreshAnimeOverlay .anime-copy small{display:block;margin-top:12px;font-size:10px;letter-spacing:4px;color:#9befff}
-#refreshAnimeOverlay .anime-progress{width:min(220px,65vw);height:3px;margin:18px auto 0;background:rgba(160,240,255,.2);overflow:hidden;box-shadow:0 0 10px rgba(0,234,255,.5)}
-#refreshAnimeOverlay .anime-progress:after{content:"";display:block;width:45%;height:100%;background:#bafff5;box-shadow:0 0 12px #00eaff;animation:animeProgress 1s ease-in-out infinite}
-@keyframes animeGridMove{to{background-position:0 42px,42px 0}}
-@keyframes animeBeam{0%,100%{opacity:.25;transform:translateY(-95px) rotate(-28deg)}50%{opacity:1;transform:translateY(95px) rotate(-28deg)}}
-@keyframes animeRing{to{transform:rotate(360deg) scale(1.08)}}
-@keyframes animeRingReverse{to{transform:rotate(-360deg) scale(.94)}}
-@keyframes animeCorePulse{0%,100%{scale:.82;filter:brightness(.9)}50%{scale:1.12;filter:brightness(1.7)}}
-@keyframes animeProgress{0%{transform:translateX(-110%)}100%{transform:translateX(245%)}}
-@media(prefers-reduced-motion:reduce){#refreshAnimeOverlay *{animation:none!important}}
-/* FLOATING REFRESH SERVER - anime energy effect */
-#refreshServerBtn{
- position:fixed!important;right:18px!important;bottom:92px!important;z-index:9999!important;
- display:flex!important;align-items:center;justify-content:center;gap:10px;overflow:hidden;
- min-height:54px;padding:0 21px!important;border:1px solid #c4ffed!important;
- border-radius:999px!important;color:#052b22!important;
- background:linear-gradient(115deg,#e0fff4 0%,#72ffd0 25%,#16e6a5 52%,#00bfa5 75%,#b8fff0 100%)!important;
- background-size:240% 100%!important;
- font-size:13px;font-weight:900;letter-spacing:.6px;
- box-shadow:0 0 8px #8affd5,0 0 19px rgba(22,230,165,.9),0 0 38px rgba(0,191,165,.52),0 9px 25px rgba(0,0,0,.32),inset 0 2px 0 #ffffffc9!important;
- text-shadow:0 1px 0 #ffffff90;backdrop-filter:blur(10px);
- animation:refreshAura 2.8s ease-in-out infinite,refreshGradient 5s linear infinite;
-}
-#refreshServerBtn:before{
- content:"";width:10px;height:10px;flex:0 0 10px;border-radius:50%;
- background:#087f5b;box-shadow:0 0 7px #087f5b,0 0 15px #00e6a5;
- animation:animeCore 1.15s ease-in-out infinite;
-}
-/* Efek khusus setiap tombol ditekan: berlangsung tepat 3 detik */
-#refreshServerBtn.is-refreshing:before{
- width:13px;height:13px;flex-basis:13px;background:transparent;
- border:2px solid #087f5b;border-top-color:transparent;
- box-shadow:0 0 9px #00e6a5;
- animation:refreshSpin .7s linear 3;
-}
-#refreshServerBtn.is-refreshing:after{
- animation:animeSlash 3s ease-in-out 1;
-}
+#refreshAnimeOverlay .anime-grid{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(rgba(120,255,205,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(120,255,205,.16) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 75%);animation:emeraldGrid 12s linear infinite}
+#refreshAnimeOverlay .anime-beam{position:absolute;width:120vw;height:1px;left:-10vw;top:50%;background:linear-gradient(90deg,transparent,rgba(110,255,197,.65),transparent);box-shadow:0 0 12px rgba(68,235,165,.4);transform:rotate(-18deg);animation:emeraldBeam 3.8s ease-in-out infinite}
+#refreshAnimeOverlay .anime-ring{position:absolute;width:min(68vw,330px);aspect-ratio:1;border:1px solid rgba(102,235,177,.42);border-radius:50%;box-shadow:0 0 22px rgba(35,205,135,.12),inset 0 0 22px rgba(35,205,135,.08);animation:emeraldOrbit 9s linear infinite}
+#refreshAnimeOverlay .anime-ring:before,#refreshAnimeOverlay .anime-ring:after{content:"";position:absolute;inset:13px;border:1px dashed rgba(159,255,211,.25);border-radius:50%}
+#refreshAnimeOverlay .anime-ring:after{inset:27px;border-style:solid;border-color:rgba(102,235,177,.18)}
+#refreshAnimeOverlay .anime-ring.ring-two{width:min(49vw,240px);border-color:rgba(151,255,205,.28);box-shadow:0 0 18px rgba(35,205,135,.1);animation:emeraldOrbitReverse 13s linear infinite}
+#refreshAnimeOverlay .anime-core{position:relative;width:66px;height:66px;border:1px solid #b5f7d4;border-radius:15px;transform:rotate(45deg);background:linear-gradient(145deg,rgba(132,255,195,.24),rgba(13,111,74,.38));box-shadow:0 0 18px rgba(68,235,165,.35),inset 0 0 16px rgba(205,255,225,.14);animation:emeraldPulse 2.1s ease-in-out infinite}
+#refreshAnimeOverlay .anime-core:before,#refreshAnimeOverlay .anime-core:after{content:"";position:absolute;inset:10px;border:1px solid rgba(190,255,218,.65);border-radius:8px}
+#refreshAnimeOverlay .anime-core:after{inset:20px;border-color:rgba(190,255,218,.4);border-radius:5px}
+#refreshAnimeOverlay .anime-copy{position:absolute;top:calc(50% + 102px);width:100%;padding:0 18px;text-align:center;color:#e9fff2;font-weight:800;letter-spacing:2px;text-shadow:0 2px 14px rgba(63,225,151,.28)}
+#refreshAnimeOverlay .anime-copy strong{display:block;font-size:clamp(15px,4vw,21px)}
+#refreshAnimeOverlay .anime-copy small{display:block;margin-top:10px;font-size:9px;letter-spacing:2.5px;color:#a8d9bd}
+#refreshAnimeOverlay .anime-progress{width:min(210px,62vw);height:3px;margin:17px auto 0;background:rgba(180,235,205,.16);border-radius:8px;overflow:hidden}
+#refreshAnimeOverlay .anime-progress:after{content:"";display:block;width:38%;height:100%;border-radius:8px;background:#8cf0b7;box-shadow:0 0 9px rgba(95,240,165,.65);animation:emeraldProgress 1.7s ease-in-out infinite}
+@keyframes emeraldGrid{to{background-position:54px 54px,54px 54px}}
+@keyframes emeraldBeam{0%,100%{opacity:.12;transform:translateY(-65px) rotate(-18deg)}50%{opacity:.65;transform:translateY(65px) rotate(-18deg)}}
+@keyframes emeraldOrbit{to{transform:rotate(360deg)}}
+@keyframes emeraldOrbitReverse{to{transform:rotate(-360deg)}}
+@keyframes emeraldPulse{0%,100%{transform:rotate(45deg) scale(.94);box-shadow:0 0 14px rgba(68,235,165,.25),inset 0 0 14px rgba(205,255,225,.1)}50%{transform:rotate(45deg) scale(1.04);box-shadow:0 0 25px rgba(68,235,165,.48),inset 0 0 18px rgba(205,255,225,.2)}}
+@keyframes emeraldProgress{0%{transform:translateX(-115%)}100%{transform:translateX(275%)}}
+/* Tombol refresh: emerald elegan, glow lembut dan gerakan minimal */
+#refreshServerBtn{position:fixed!important;right:18px!important;bottom:92px!important;z-index:9999!important;display:flex!important;align-items:center;justify-content:center;gap:9px;overflow:hidden;min-height:52px;padding:0 20px!important;border:1px solid rgba(183,255,218,.9)!important;border-radius:999px!important;color:#073b29!important;background:linear-gradient(110deg,#e8fff1 0%,#a8f2c7 48%,#75ddb0 100%)!important;background-size:160% 100%!important;font-size:13px;font-weight:800;letter-spacing:.35px;box-shadow:0 4px 16px rgba(7,80,49,.2),0 0 13px rgba(75,220,145,.22),inset 0 1px 0 #fff!important;text-shadow:none;backdrop-filter:blur(8px);animation:refreshSoftGlow 4s ease-in-out infinite}
+#refreshServerBtn:before{content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#168653;box-shadow:0 0 0 4px rgba(22,134,83,.12);animation:refreshDot 2.4s ease-in-out infinite}
+#refreshServerBtn:after{content:"";position:absolute;top:-40%;left:-45%;width:22%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);pointer-events:none;animation:refreshShine 5.5s ease-in-out infinite}
+#refreshServerBtn.is-refreshing:before{width:12px;height:12px;flex-basis:12px;background:transparent;border:2px solid #087f50;border-top-color:transparent;box-shadow:none;animation:refreshSpin .8s linear infinite}
+#refreshServerBtn.is-refreshing:after{animation:none}
 @keyframes refreshSpin{to{transform:rotate(360deg)}}
-#refreshServerBtn:after{
- content:"";position:absolute;top:-45%;left:-35%;width:28%;height:190%;
- background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),rgba(255,255,255,.2),transparent);
- transform:skewX(-24deg);pointer-events:none;
- animation:animeSlash 3.2s ease-in-out infinite;
-}
-@keyframes refreshAura{
- 0%,100%{box-shadow:0 0 7px #8affd5,0 0 17px rgba(22,230,165,.72),0 0 30px rgba(0,191,165,.4),0 9px 25px rgba(0,0,0,.3),inset 0 2px 0 #ffffffc9}
- 50%{box-shadow:0 0 13px #baffec,0 0 29px rgba(22,230,165,1),0 0 48px rgba(0,255,210,.68),0 9px 28px rgba(0,0,0,.34),inset 0 2px 0 #ffffff}
-}
-@keyframes refreshGradient{to{background-position:240% 0}}
-@keyframes animeCore{0%,100%{transform:scale(.8);opacity:.72}50%{transform:scale(1.35);opacity:1}}
-@keyframes animeSlash{0%,18%{left:-38%;opacity:0}32%{opacity:1}62%,100%{left:125%;opacity:0}}
-#refreshServerBtn:hover,#refreshServerBtn:focus-visible{
- transform:translateY(-3px) scale(1.035);filter:brightness(1.1);
- box-shadow:0 0 14px #8affd5,0 0 30px rgba(22,230,165,1),0 0 48px rgba(0,191,165,.68),0 12px 28px rgba(0,0,0,.35)!important;
-}
-#refreshServerBtn:active{transform:scale(.96)}
-#refreshServerBtn:disabled{opacity:.9;cursor:wait;filter:saturate(.85);animation:refreshAura 1s ease-in-out infinite}
-@media(max-width:480px){
- #refreshServerBtn{right:12px!important;bottom:84px!important;min-height:50px;padding:0 17px!important;font-size:12px}
-}
-@media(prefers-reduced-motion:reduce){
- #refreshServerBtn,#refreshServerBtn:before,#refreshServerBtn:after{animation:none!important}
-}
+@keyframes refreshSoftGlow{0%,100%{box-shadow:0 4px 15px rgba(7,80,49,.18),0 0 9px rgba(75,220,145,.16),inset 0 1px 0 #fff}50%{box-shadow:0 5px 18px rgba(7,80,49,.23),0 0 16px rgba(75,220,145,.3),inset 0 1px 0 #fff}}
+@keyframes refreshDot{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes refreshShine{0%,65%{left:-45%;opacity:0}72%{opacity:.8}88%,100%{left:130%;opacity:0}}
+#refreshServerBtn:hover,#refreshServerBtn:focus-visible{transform:translateY(-2px);filter:brightness(1.035);box-shadow:0 6px 18px rgba(7,80,49,.24),0 0 16px rgba(75,220,145,.3)!important;outline:none}
+#refreshServerBtn:active{transform:scale(.98)}
+#refreshServerBtn:disabled{opacity:.94;cursor:wait;animation:none}
+@media(max-width:480px){#refreshServerBtn{right:12px!important;bottom:84px!important;min-height:49px;padding:0 16px!important;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#refreshAnimeOverlay *,#refreshServerBtn,#refreshServerBtn:before,#refreshServerBtn:after{animation:none!important;transition:none!important}}
 @media print{.nav,.tabs,.no-print,#refreshServerBtn{display:none!important}}
 </style>
 </head>
