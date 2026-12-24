@@ -491,7 +491,20 @@ function statePayload(){return {data,members,users,admins,pikets,holidays,settin
 async function loadAdminState(){
  let r=await api('/api/state');
  applyState(unpackState(r));
+ // Setiap kali admin membuka atau memuat ulang aplikasi, lengkapi periode
+ // mingguan yang terlewat. Periode libur otomatis dibebaskan dan disimpan.
+ let weeklyChanged=false;
+ members.forEach(m=>{if(ensureBills(m))weeklyChanged=true});
  serverReady=true;render();
+ if(weeklyChanged){
+  try{
+   await api('/api/state','PUT',{state:statePayload()});
+   setServerStatus('✓ Tagihan mingguan diperbarui dan tersimpan ke server.','#16a34a');
+  }catch(e){
+   setServerStatus('Tagihan diperbarui di perangkat, tetapi sinkronisasi tertunda: '+e.message,'#dc2626');
+   console.error('Sinkronisasi tagihan mingguan:',e);
+  }
+ }
 }
 async function loadStudentState(){
  let r=await api('/api/student/state');
@@ -575,21 +588,35 @@ function findMember(name){return members.find(m=>normal(m.nama)===normal(name))}
 function holidayForWeek(w){let end=weekEnd(w);return holidays.find(h=>h.mulai<=end&&h.selesai>=w)}
 function ensureBills(m){
  if(!m.weeklyBills)m.weeklyBills={};
+ let changed=false;
  let start=weekStart(m.createdAt||today()),end=weekStart(today()),guard=0;
+ // Pemeriksaan berjalan per periode Senin-Minggu, termasuk semua minggu
+ // yang terlewat ketika aplikasi tidak dibuka.
  while(start<=end&&guard++<520){
-  let h=holidayForWeek(start),b=m.weeklyBills[start];
+  const h=holidayForWeek(start);
+  const b=m.weeklyBills[start];
   if(h){
-   if(!b)m.weeklyBills[start]={due:0,remaining:0,paid:false,exempt:true,holidayName:h.nama,createdAt:today()};
-   else if(!b.paid){b.due=0;b.remaining=0;b.exempt=true;b.holidayName=h.nama}
+   if(!b){
+    m.weeklyBills[start]={due:0,remaining:0,paid:false,exempt:true,holidayName:h.nama,createdAt:today()};
+    changed=true;
+   }else if(!b.paid&&(!b.exempt||Number(b.due)!==0||Number(b.remaining)!==0||b.holidayName!==h.nama)){
+    b.due=0;b.remaining=0;b.exempt=true;b.holidayName=h.nama;
+    changed=true;
+   }
   }else if(!b){
-   let fee=Math.max(0,Number(setting.iuran)||0);
+   const fee=Math.max(0,Number(setting.iuran)||0);
    m.weeklyBills[start]={due:fee,remaining:fee,paid:false,createdAt:today()};
+   changed=true;
   }else if(b.exempt){
-   let fee=Math.max(0,Number(setting.iuran)||0);
+   // Setelah masa libur berakhir, tagihan aktif lagi pada Senin
+   // pertama yang tidak bersinggungan dengan tanggal libur.
+   const fee=Math.max(0,Number(setting.iuran)||0);
    b.due=fee;b.remaining=fee;b.paid=false;b.exempt=false;delete b.holidayName;
+   changed=true;
   }
   start=addDays(start,7);
  }
+ return changed;
 }
 function reconcileHolidays(){members.forEach(m=>ensureBills(m));saveAll()}
 function getBills(m){ensureBills(m);return m.weeklyBills}
