@@ -387,8 +387,67 @@ let currentUser=null,isAdmin=false,mode='daftar',editHolidayId=null,editId=null;
 let authToken='',syncTimer=null,syncBusy=false,syncAgain=false,serverReady=false;
 let lastSaveError='',loginSelectMode=false;
 
+const SESSION_STORAGE_KEY='uang_kas_saved_session_v1';
 function tokenSet(v){authToken=v||''}
 function getToken(){return authToken}
+function simpanSesiPerangkat(){
+ if(!authToken)return;
+ try{
+  localStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify({
+   token:authToken,
+   role:isAdmin?'admin':'student',
+   user:currentUser||null,
+   savedAt:Date.now()
+  }));
+ }catch(e){console.warn('Sesi tidak dapat disimpan di perangkat:',e)}
+}
+function hapusSesiPerangkat(){
+ try{localStorage.removeItem(SESSION_STORAGE_KEY)}catch(e){}
+ tokenSet('');
+}
+async function pulihkanSesiPerangkat(){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)||'null')}catch(e){}
+ if(!saved||!saved.token){
+  $('loginPage').style.display='flex';
+  return;
+ }
+ tokenSet(saved.token);
+ isAdmin=saved.role==='admin';
+ currentUser=saved.user||null;
+ setServerStatus('⏳ Memulihkan sesi login...','#0d9488');
+ try{
+  if(isAdmin){
+   await loadAdminState();
+   $('loginPage').style.display='none';
+   render();
+   showTab('dashboard');
+   setServerStatus('✓ Sesi admin dipulihkan. Tidak perlu login ulang.','#16a34a');
+  }else{
+   const r=await api('/api/student/state');
+   applyState(unpackState(r));
+   currentUser=r.user||currentUser;
+   if(!currentUser)throw new Error('Data akun tidak ditemukan.');
+   simpanSesiPerangkat();
+   serverReady=true;
+   $('loginPage').style.display='none';
+   render();
+   showTab('dashboard');
+   setServerStatus('✓ Sesi siswa dipulihkan. Tidak perlu login ulang.','#16a34a');
+  }
+ }catch(e){
+  if(/401|sesi.*tidak valid|akses ditolak|unauthorized/i.test(String(e.message))){
+   hapusSesiPerangkat();
+   currentUser=null;isAdmin=false;
+   $('loginPage').style.display='flex';
+   setServerStatus('Sesi sudah berakhir. Silakan login kembali.','#dc2626');
+  }else{
+   // Pertahankan token jika hanya jaringan/server yang sedang bermasalah.
+   $('loginPage').style.display='flex';
+   setServerStatus('Sesi tersimpan, tetapi server belum terhubung. Periksa internet lalu coba lagi.','#dc2626');
+  }
+ }
+}
 function fmt(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function normal(s){return String(s||'').trim().toLowerCase()}
@@ -615,6 +674,7 @@ async function prosesMurid(){
   isAdmin=false;
 
   await loadStudentState();
+  simpanSesiPerangkat();
 
   $('loginPage').style.display='none';
   render();
@@ -633,7 +693,7 @@ async function prosesMurid(){
 
 function logout(){
  if(!confirm('Keluar dari akun?'))return;
- tokenSet('');currentUser=null;isAdmin=false;serverReady=false;
+ hapusSesiPerangkat();currentUser=null;isAdmin=false;serverReady=false;
  $('loginPage').style.display='flex';mode='login';loginUI();
 }
 function mintaAdmin(){
@@ -649,13 +709,14 @@ async function cekPinAdmin(){
   if(!t)throw new Error('Token admin tidak diterima server.');
   tokenSet(t);isAdmin=true;
   await loadAdminState();
+  simpanSesiPerangkat();
   $('adminLock').style.display='none';$('pinInput').value='';
   render();showTab('pengaturan');muatLog();
  }catch(e){tokenSet('');isAdmin=false;alert('Login admin gagal: '+e.message)}
 }
 function keluarAdmin(){
  if(!requireAdmin())return;
- isAdmin=false;tokenSet('');showTab('dashboard');
+ isAdmin=false;hapusSesiPerangkat();showTab('dashboard');
 }
 function showTab(id){
  if(['home','anggota','laporan','pengaturan'].includes(id)&&!isAdmin)
@@ -1220,7 +1281,7 @@ document.addEventListener('change',function(event){
 });
 $('tanggal').value=today();
 $('tglNow').innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-loginUI();render();showTab('dashboard');checkServer();
+loginUI();render();showTab('dashboard');checkServer();pulihkanSesiPerangkat();
 </script>
 </body>
 </html>
