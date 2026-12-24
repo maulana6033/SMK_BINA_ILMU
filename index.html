@@ -361,10 +361,14 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   <p style="font-size:11px;color:#64748b;margin-top:8px">Reset Global menghapus data bersama di server. Backup terlebih dahulu sebelum menjalankan reset.</p>
  </div>
  <div class="box">
+  <h3>🗑️ Kelola Penghapusan Riwayat</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:10px">Penghapusan dilakukan langsung di server dan diverifikasi. Akun, daftar anggota, sesi login, pengaturan, serta tagihan mingguan tetap dipertahankan.</p>
+  <button class="btn2 red" type="button" data-delete-login-history>🗑️ Hapus Permanen Riwayat Login</button>
+  <button class="btn2 red" type="button" data-delete-transactions>🧾 Hapus Permanen Riwayat Transaksi</button>
+ </div>
+ <div class="box">
   <h3>📋 Log Aktivitas Admin</h3>
-  <button class="btn2" type="button" data-muat-log>🔄 Muat Log</button>
-  <button class="btn2" type="button" onclick="toggleRiwayatPanel('activityLogs',this)" aria-expanded="true">▾ Lipat Riwayat Aktivitas</button>
-  <div id="activityLogs"></div>
+  <div id="activityLogs"><div class="empty">Log aktivitas dimuat otomatis saat halaman Admin dibuka.</div></div>
  </div>
 </div>
 
@@ -389,7 +393,7 @@ let data=[],members=[],users=[],admins=[],pikets=[],holidays=[];
 let setting={nama:'SMK BINA ILMU',sub:'Uang Kas Sekolah',adminNama:'ADMIN',iuran:10000,target:0,waAdmin:''};
 let currentUser=null,isAdmin=false,mode='daftar',editHolidayId=null,editId=null;
 let authToken='',syncTimer=null,syncBusy=false,syncAgain=false,serverReady=false;
-let lastSaveError='',loginSelectMode=false;
+let lastSaveError='';
 
 const SESSION_STORAGE_KEY='uang_kas_saved_session_v1';
 function tokenSet(v){authToken=v||''}
@@ -1125,84 +1129,55 @@ async function resetGlobal(){
   alert('Reset Global berhasil.');
  }catch(e){alert('Reset Global gagal: '+e.message)}
 }
-function ubahModePilihLogin(){
- if(!requireAdmin())return;
- loginSelectMode=!loginSelectMode;
- muatLog();
-}
-function perbaruiJumlahLoginDipilih(){
- const jumlah=document.querySelectorAll('[data-login-log-id]:checked').length;
- const label=$('jumlahLoginDipilih');
- if(label)label.textContent=jumlah;
-}
-async function hapusLoginDipilih(){
- if(!requireAdmin())return;
- const ids=[...new Set([...document.querySelectorAll('[data-login-log-id]:checked')].map(el=>Number(el.getAttribute('data-login-log-id'))).filter(id=>Number.isSafeInteger(id)&&id>0))];
- if(!ids.length)return alert('Centang riwayat login siswa atau admin yang ingin dihapus.');
- if(!confirm('HAPUS PERMANEN '+ids.length+' riwayat login? Akun admin, akun siswa, dan data kas tetap aman.'))return;
- const btn=document.querySelector('[data-delete-login-selected]');
- if(btn){btn.disabled=true;btn.textContent='Menghapus...'}
- try{
-  const r=await api('/api/admin/login-history','POST',{ids});
-  if(!r.success)throw new Error(r.error||'Server belum mengonfirmasi penghapusan.');
-  const fresh=await api('/api/admin/logs');
-  const freshLogs=Array.isArray(fresh.logs)?fresh.logs:[];
-  const stillThere=freshLogs.some(x=>ids.includes(Number(x.id))&&['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').trim().toUpperCase()));
-  if(stillThere)throw new Error('Riwayat masih muncul di server. Coba muat ulang.');
-  loginSelectMode=false;
-  await muatLog();
-  alert(r.message||((r.deleted||0)+' riwayat login berhasil dihapus permanen.'));
- }catch(e){
-  alert('Gagal menghapus riwayat login: '+e.message);
-  await muatLog();
- }finally{
-  if(btn)btn.disabled=false;
- }
-}
 async function hapusSemuaRiwayatLogin(){
  if(!requireAdmin())return;
- if(!confirm('HAPUS PERMANEN semua riwayat LOGIN SISWA dan LOGIN ADMIN? Akun admin, akun siswa, sesi akun, dan seluruh data kas tidak akan dihapus.'))return;
- const btn=document.querySelector('[data-delete-all-login]');
- if(btn){btn.disabled=true;btn.textContent='Menghapus semua...'}
+ if(!confirm('HAPUS PERMANEN semua riwayat LOGIN SISWA dan LOGIN ADMIN? Akun, sesi login yang sedang aktif, data transaksi, dan tagihan tidak akan dihapus.'))return;
+ const btn=document.querySelector('[data-delete-login-history]');
+ if(btn){btn.disabled=true;btn.textContent='Menghapus riwayat login...'}
  try{
   const r=await api('/api/admin/login-history/clear-all','POST',{confirmation:'HAPUS SEMUA RIWAYAT LOGIN'});
   if(!r.success)throw new Error(r.error||'Server gagal menghapus riwayat login.');
-  loginSelectMode=false;
+  const fresh=await api('/api/admin/logs');
+  const stillThere=(fresh.logs||[]).some(x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').trim().toUpperCase()));
+  if(stillThere)throw new Error('Verifikasi gagal: masih ada riwayat login di server.');
   await muatLog();
-  alert(r.message||'Semua riwayat login siswa dan admin berhasil dihapus.');
- }catch(e){alert('Gagal menghapus semua riwayat login: '+e.message);await muatLog()}
- finally{if(btn)btn.disabled=false}
+  alert(r.message||'Semua riwayat login berhasil dihapus permanen. Akun dan sesi tetap aman.');
+ }catch(e){alert('Gagal menghapus riwayat login: '+e.message);await muatLog()}
+ finally{if(btn){btn.disabled=false;btn.textContent='🗑️ Hapus Permanen Riwayat Login'}}
 }
-async function hapusDataKas(){
+async function hapusRiwayatTransaksi(){
  if(!requireAdmin())return;
- if(!confirm('HAPUS DATA KAS PERMANEN? Semua transaksi pemasukan/pengeluaran dan tagihan mingguan akan dikosongkan. Akun admin, akun siswa, daftar anggota, pengaturan sekolah, dan riwayat login tetap dipertahankan.'))return;
- if(prompt('Ketik HAPUS DATA KAS untuk melanjutkan:')!=='HAPUS DATA KAS')return alert('Konfirmasi tidak cocok. Data kas tidak diubah.');
- const btn=document.querySelector('[data-clear-kas-data]');
- if(btn){btn.disabled=true;btn.textContent='Menghapus data kas...'}
+ if(!confirm('HAPUS PERMANEN seluruh riwayat transaksi pemasukan dan pengeluaran? Akun, anggota, sesi login, pengaturan, saldo tagihan mingguan, dan catatan tunggakan pribadi TIDAK dihapus.'))return;
+ if(prompt('Ketik HAPUS RIWAYAT TRANSAKSI untuk konfirmasi:')!=='HAPUS RIWAYAT TRANSAKSI')return alert('Konfirmasi tidak cocok. Tidak ada data yang dihapus.');
+ const btn=document.querySelector('[data-delete-transactions]');
+ if(btn){btn.disabled=true;btn.textContent='Menghapus transaksi...'}
  try{
-  const r=await api('/api/admin/clear-kas-data','POST',{confirmation:'HAPUS DATA KAS'});
-  if(!r.success)throw new Error(r.error||'Server gagal menghapus data kas.');
+  // Selesaikan sinkronisasi tertunda terlebih dahulu agar data terbaru tidak menimpa penghapusan.
+  const adaPerubahanTertunda=!!syncTimer;
+  clearTimeout(syncTimer);syncTimer=null;
+  while(syncBusy)await new Promise(resolve=>setTimeout(resolve,120));
+  if(adaPerubahanTertunda){
+   await syncState();
+   if(lastSaveError)throw new Error('Perubahan sebelumnya belum tersimpan: '+lastSaveError);
+  }
+  const r=await api('/api/admin/clear-transaction-history','POST',{confirmation:'HAPUS RIWAYAT TRANSAKSI'});
+  if(!r.success)throw new Error(r.error||'Server gagal menghapus riwayat transaksi.');
+  const fresh=await api('/api/state');
+  const freshState=fresh.state||fresh.data?.state||{};
+  if(Array.isArray(freshState.data)&&freshState.data.length!==0)throw new Error('Verifikasi gagal: masih ada transaksi di server.');
   await loadAdminState();
-  await muatLog();
-  alert(r.message||'Data kas berhasil dikosongkan. Akun tetap dipertahankan.');
- }catch(e){alert('Gagal menghapus data kas: '+e.message)}
- finally{if(btn)btn.disabled=false}
+  renderLaporan();
+  alert(r.message||'Riwayat transaksi berhasil dihapus permanen. Data anggota dan tagihan tetap aman.');
+ }catch(e){alert('Gagal menghapus riwayat transaksi: '+e.message)}
+ finally{if(btn){btn.disabled=false;btn.textContent='🧾 Hapus Permanen Riwayat Transaksi'}}
 }
 async function muatLog(){
  if(!requireAdmin())return;
  try{
-  let r=await api('/api/admin/logs');
-  let logs=r.logs||r.data?.logs||r.data||[];
-  const daftar=Array.isArray(logs)?logs:[];
-  const jumlahLogin=daftar.filter(x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').trim().toUpperCase())).length;
-  const tombolMode='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn2" type="button" data-toggle-login-select>'+(loginSelectMode?'↩️ Batal Pilih':'🗑️ Pilih Riwayat Login')+'</button>'+(loginSelectMode?'<button class="btn2" type="button" data-delete-login-selected>Hapus yang Dipilih (<span id="jumlahLoginDipilih">0</span>)</button>':'')+'<button class="btn2" type="button" data-delete-all-login>🗑️ Hapus Semua Riwayat Login</button><button class="btn2" type="button" data-clear-kas-data>🧹 Hapus Data Kas</button></div>';
-  const isi=daftar.length?daftar.map(x=>{
-   const isLogin=['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').toUpperCase());
-   const pilih=isLogin&&loginSelectMode?'<label style="display:block;margin-bottom:7px"><input type="checkbox" data-login-log-id="'+Number(x.id)+'"> Pilih riwayat ini</label>':'';
-   return '<div class="item" style="display:block">'+pilih+'<b>'+safe(x.action||'Aktivitas')+'</b><br><small>'+safe(x.actor||'Admin')+' • '+safe(x.created_at||x.createdAt||'')+'</small><div style="font-size:12px">'+safe(x.details||'')+'</div></div>';
-  }).join(''):'<div class="empty">Belum ada log aktivitas.</div>';
-  $('activityLogs').innerHTML=tombolMode+(loginSelectMode&&jumlahLogin===0?'<div class="empty">Tidak ada riwayat login yang bisa dipilih.</div>':'')+isi;
-  perbaruiJumlahLoginDipilih();
+  const r=await api('/api/admin/logs');
+  const daftar=Array.isArray(r.logs)?r.logs:[];
+  const isi=daftar.map(x=>'<div class="item" style="display:block"><b>'+safe(x.action||'Aktivitas')+'</b><br><small>'+safe(x.actor||'Admin')+' • '+safe(x.created_at||x.createdAt||'')+'</small><div style="font-size:12px">'+safe(x.details||'')+'</div></div>').join('');
+  $('activityLogs').innerHTML=isi||'<div class="empty">Belum ada log aktivitas.</div>';
  }catch(e){$('activityLogs').innerHTML='<div class="empty">Gagal memuat log: '+safe(e.message)+'</div>'}
 }
 function kirimRekapWA(){
@@ -1330,16 +1305,10 @@ function migrate(){
 // Handler hapus akun memakai event delegation agar tetap bekerja di WebView.
 Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid,muatLog});
 document.addEventListener('click',function(event){
- const toggleLoginButton=event.target.closest('[data-toggle-login-select]');
- if(toggleLoginButton){event.preventDefault();event.stopPropagation();ubahModePilihLogin();return;}
- const deleteLoginButton=event.target.closest('[data-delete-login-selected]');
- if(deleteLoginButton){event.preventDefault();event.stopPropagation();hapusLoginDipilih();return;}
- const allLoginButton=event.target.closest('[data-delete-all-login]');
- if(allLoginButton){event.preventDefault();event.stopPropagation();hapusSemuaRiwayatLogin();return;}
- const clearKasButton=event.target.closest('[data-clear-kas-data]');
- if(clearKasButton){event.preventDefault();event.stopPropagation();hapusDataKas();return;}
- const logButton=event.target.closest('[data-muat-log]');
- if(logButton){event.preventDefault();event.stopPropagation();muatLog();return;}
+ const loginHistoryButton=event.target.closest('[data-delete-login-history]');
+ if(loginHistoryButton){event.preventDefault();event.stopPropagation();hapusSemuaRiwayatLogin();return;}
+ const transactionHistoryButton=event.target.closest('[data-delete-transactions]');
+ if(transactionHistoryButton){event.preventDefault();event.stopPropagation();hapusRiwayatTransaksi();return;}
  const deleteButton=event.target.closest('[data-hapus-akun]');
  if(deleteButton){
   event.preventDefault();event.stopPropagation();
@@ -1367,7 +1336,7 @@ document.addEventListener('click',function(event){
 
 });
 document.addEventListener('change',function(event){
- if(event.target.matches('[data-login-log-id]'))perbaruiJumlahLoginDipilih();
+ 
 });
 $('tanggal').value=today();
 updateTanggalHeader();
