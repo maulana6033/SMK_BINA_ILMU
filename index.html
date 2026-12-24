@@ -218,15 +218,22 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
   <div class="card"><small>👥 Total Anggota</small><b id="totalAnggota">0</b></div>
   <div class="card"><small>📌 Tunggakan</small><b id="totalTunggakan" style="color:#dc2626">Rp 0</b></div>
  </div>
- <div class="box">
-  <h3>👋 Halo, <span id="namaHalo">Murid</span>!</h3>
-  <p style="font-size:13px;line-height:2">
-   Status iuran minggu ini: <b id="statusSaya">-</b><br>
-   Minggu tertunggak: <b id="tunggakanSaya">0</b><br>
-   Total tunggakan: <b id="nominalTunggakanSaya">Rp 0</b><br>
-   Iuran per minggu: <b id="iuranSaya">Rp 0</b>
-  </p>
+ <div class="box" id="akunSayaCard">
+  <h3>👤 DASHBOARD AKUN SAYA</h3>
+  <p style="font-size:13px;color:#64748b;margin-bottom:10px">Informasi iuran dan tunggakan khusus akun yang sedang login.</p>
+  <div style="background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid #bfdbfe;border-radius:14px;padding:13px;margin-bottom:12px;color:#172033">
+   <small style="color:#475569">Halo, <b id="namaHalo">Murid</b> • Status minggu ini</small>
+   <div id="statusSaya" style="font-size:19px;font-weight:900;margin:7px 0">-</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div style="background:#ffffffc9;border-radius:10px;padding:9px"><small>Minggu belum lunas</small><b id="tunggakanSaya" style="display:block;font-size:18px">0</b></div>
+    <div style="background:#ffffffc9;border-radius:10px;padding:9px"><small>Total harus dibayar</small><b id="nominalTunggakanSaya" style="display:block;font-size:18px;color:#dc2626">Rp 0</b></div>
+   </div>
+   <p style="font-size:12px;margin-top:9px;color:#475569">Iuran minggu ini: <b id="iuranSaya">Rp 0</b></p>
+  </div>
+  <h3 style="margin-bottom:5px">🧾 Rincian Tunggakan Saya</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:8px">Daftar periode yang belum dibayar pada akun ini.</p>
   <div id="daftarTunggakanSaya"></div>
+  <button class="btn2" type="button" onclick="refreshServer()">⟳ Perbarui status tunggakan</button>
  </div>
  <div class="box"><h3>📊 Ringkasan Bulan Ini</h3><div id="ringkasanDash"></div></div>
  <div class="box"><h3>🕐 Transaksi Terakhir</h3><div id="terakhirDash"></div></div>
@@ -1007,17 +1014,55 @@ function renderLaporan(){
  let kat={};data.filter(x=>x.jenis==='keluar').forEach(x=>kat[x.kategori]=(kat[x.kategori]||0)+x.nominal);
  $('kategoriKeluar').innerHTML=Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item">${safe(k)} <b>${fmt(v)}</b></div>`).join('')||'Belum ada pengeluaran';
 }
+function findOwnMember(){
+ if(!currentUser)return null;
+ const memberId=currentUser.memberId??currentUser.member_id??currentUser.studentId??currentUser.student_id;
+ if(memberId!=null){
+  const byId=members.find(m=>String(m.id)===String(memberId));
+  if(byId)return byId;
+ }
+ const phone=String(currentUser.wa||currentUser.phone||'').replace(/\\D/g,'');
+ if(phone){
+  const byPhone=members.find(m=>String(m.wa||'').replace(/\\D/g,'')===phone);
+  if(byPhone)return byPhone;
+ }
+ const name=normal(currentUser.nama||currentUser.name);
+ const kelas=normal(currentUser.kelas||currentUser.class);
+ return members.find(m=>normal(m.nama)===name&&(!kelas||normal(m.kelas)===kelas))
+  ||members.find(m=>normal(m.nama)===name)
+  ||null;
+}
 function renderDashboard(){
  if(!currentUser)return;
  $('namaHalo').innerText=currentUser.nama||currentUser.name||'Murid';
- let m=findMember(currentUser.nama||currentUser.name);
- if(!m){$('statusSaya').innerText='Data anggota belum tersedia';return}
- let u=getUnpaid(m),b=currentBill(m);
- $('statusSaya').innerHTML=b.exempt?'<span style="color:#2563eb">🏖️ LIBUR KAS</span>':b.remaining===0?'<span style="color:green">LUNAS</span>':'<span style="color:red">BELUM LUNAS</span>';
- $('iuranSaya').innerText=fmt(b.exempt?0:b.due);
- $('tunggakanSaya').innerText=u.length+' minggu';$('nominalTunggakanSaya').innerText=fmt(arrears(m));
- $('daftarTunggakanSaya').innerHTML=u.map(([w,x])=>`<div class="item"><span>${safe(weekLabel(w))}</span><b>${fmt(x.remaining)}</b></div>`).join('')||'<p style="color:#16a34a;margin-top:10px">🎉 Tidak ada tunggakan!</p>';
- let bln=today().slice(0,7),mi=data.filter(x=>x.jenis==='masuk'&&x.tanggal.startsWith(bln)).reduce((s,x)=>s+x.nominal,0),ke=data.filter(x=>x.jenis==='keluar'&&x.tanggal.startsWith(bln)).reduce((s,x)=>s+x.nominal,0);
+ const m=findOwnMember();
+ if(!m){
+  $('statusSaya').innerText='Data anggota belum tersedia';
+  $('tunggakanSaya').innerText='—';
+  $('nominalTunggakanSaya').innerText='—';
+  $('iuranSaya').innerText='—';
+  $('daftarTunggakanSaya').innerHTML='<div class="empty">Akun ini belum terhubung dengan data anggota. Hubungi admin/bendahara untuk mencocokkan akun.</div>';
+ }else{
+  const unpaid=getUnpaid(m),bill=currentBill(m),total=arrears(m);
+  $('statusSaya').innerHTML=bill.exempt
+   ?'<span style="color:#2563eb">🏖️ LIBUR KAS</span>'
+   :Number(bill.remaining)>0
+    ?'<span style="color:#dc2626">● BELUM LUNAS</span>'
+    :'<span style="color:#16a34a">✓ LUNAS</span>';
+  $('iuranSaya').innerText=fmt(bill.exempt?0:bill.due);
+  $('tunggakanSaya').innerText=unpaid.length+' minggu';
+  $('nominalTunggakanSaya').innerText=fmt(total);
+  $('daftarTunggakanSaya').innerHTML=unpaid.length
+   ?unpaid.map(([week,item])=>{
+     const isCurrent=week===weekStart(today());
+     return `<div class="item" style="align-items:center">
+      <span><b>${safe(weekLabel(week))}</b><br><small style="color:#64748b">${isCurrent?'Tagihan minggu ini':'Tunggakan minggu sebelumnya'}</small></span>
+      <b style="color:#dc2626;white-space:nowrap">${fmt(item.remaining)}</b>
+     </div>`;
+    }).join('')
+   :'<div style="padding:13px;border-radius:12px;background:#f0fdf4;color:#15803d;font-weight:700">🎉 Tidak ada tunggakan. Semua tagihan akun ini sudah lunas.</div>';
+ }
+ let bln=today().slice(0,7),mi=data.filter(x=>x.jenis==='masuk'&&String(x.tanggal||'').startsWith(bln)).reduce((s,x)=>s+Number(x.nominal||0),0),ke=data.filter(x=>x.jenis==='keluar'&&String(x.tanggal||'').startsWith(bln)).reduce((s,x)=>s+Number(x.nominal||0),0);
  $('ringkasanDash').innerHTML=`Pemasukan: <b>${fmt(mi)}</b><br>Pengeluaran: <b>${fmt(ke)}</b><br>Saldo bulan ini: <b>${fmt(mi-ke)}</b>`;
  $('terakhirDash').innerHTML=data.slice(0,5).map(x=>`<div class="item">${safe(x.nama)} <b>${fmt(x.nominal)}</b></div>`).join('')||'Belum ada transaksi';
 }
