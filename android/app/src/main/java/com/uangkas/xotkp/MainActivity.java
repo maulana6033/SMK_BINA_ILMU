@@ -135,16 +135,18 @@ public class MainActivity extends Activity {
     public class WhatsAppBridge {
         @JavascriptInterface
         public void openWhatsApp(String phone, String message) {
-            try {
-                String encoded = URLEncoder.encode(message, "UTF-8");
-                Uri uri = Uri.parse("https://wa.me/" + phone + "?text=" + encoded);
-                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                startActivity(intent);
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(MainActivity.this,
-                    "WhatsApp tidak dapat dibuka. Pastikan WhatsApp tersedia.",
-                    Toast.LENGTH_LONG).show());
-            }
+            runOnUiThread(() -> {
+                try {
+                    String encoded = URLEncoder.encode(message, "UTF-8");
+                    Uri uri = Uri.parse("https://wa.me/" + phone + "?text=" + encoded);
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                        "WhatsApp tidak dapat dibuka. Pastikan WhatsApp tersedia.",
+                        Toast.LENGTH_LONG).show();
+                }
+            });
         }
     }
 
