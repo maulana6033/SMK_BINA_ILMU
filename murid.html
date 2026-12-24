@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UANG KAS MURID - SMK BINA ILMU</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0}
+body{background:#f1f5f9;padding:12px 12px 100px;color:#172033}
+body.dark{background:#0f172a;color:white}
+body.dark .box,body.dark .card,body.dark .member{background:#1e293b;color:white}
+body.dark input,body.dark select{background:#0f172a;color:white;border-color:#334155}
+.header{background:linear-gradient(135deg,#0f4c81,#1e40af,#7c3aed);color:white;padding:18px;border-radius:20px;text-align:center;position:relative}
+.header h1{font-size:22px}.header p{font-size:13px}
+.saldo-big{font-size:34px;font-weight:800;margin:8px}
+.topbtn{display:flex;justify-content:flex-end;gap:5px}
+.topbtn button{background:#ffffff40;color:white;border:0;padding:7px;border-radius:15px;font-size:11px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.card,.box{background:white;padding:15px;border-radius:16px;box-shadow:0 2px 10px #00000009;margin-bottom:13px}
+.card small{color:#64748b}.card b{display:block;font-size:17px;margin-top:5px}
+.box h3{font-size:15px;margin-bottom:12px}
+label{font-size:12px;color:#475569;font-weight:600}
+input,select{width:100%;padding:11px;border:1.5px solid #e2e8f0;border-radius:10px;margin:5px 0 11px;font-size:14px}
+.btn{width:100%;padding:12px;border:0;border-radius:11px;background:#0f4c81;color:white;font-weight:800;margin:4px 0;cursor:pointer}
+.green{background:#16a34a}.red{background:#dc2626}.orange{background:#f97316}.purple{background:#7c3aed}.gray{background:#64748b}
+.btn2{padding:8px 10px;border:1px solid #ddd;border-radius:9px;background:white;font-size:12px;font-weight:700;margin:3px;cursor:pointer}
+body.dark .btn2{background:#0f172a;color:white;border-color:#334155}
+.row{display:flex;gap:8px}.row>div{flex:1;min-width:0}
+.tabs{display:flex;gap:7px;overflow:auto;margin:14px 0}
+.tabs button{padding:10px 14px;border-radius:20px;border:1px solid #ddd;background:white;white-space:nowrap;font-weight:700}
+.tabs button.active{background:#0f4c81;color:white}
+.hidden{display:none!important}
+.member{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0}
+.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#15803d;font-weight:bold}
+.pill.no{background:#fee2e2;color:#dc2626}
+.pill.holiday{background:#dbeafe;color:#1d4ed8}
+.item{padding:10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px}
+.empty{text-align:center;padding:20px;color:#94a3b8}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0 13px;box-shadow:0 -2px 15px #0001;z-index:10}
+body.dark .nav{background:#1e293b}
+.nav button{border:0;background:none;font-size:10px;color:#64748b}
+.nav button span{display:block;font-size:21px}
+.nav button.active{color:#0f4c81;font-weight:bold}
+#loginPage,#adminLock{position:fixed;inset:0;background:linear-gradient(135deg,#0f4c81,#1e40af,#7c3aed);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.loginbox,.lockbox{background:white;padding:23px;border-radius:22px;width:100%;max-width:400px;color:#172033}
+.loginbox{text-align:center}
+.loginbox h2{color:#0f4c81}
+#adminLock{display:none;background:#000b;z-index:200}
+.lockbox{text-align:center}
+.progress{height:12px;background:#ddd;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:#22c55e}
+/* NEON BUTTON THEME: border menyala emerald-cyan di seluruh tombol */
+button{
+ border:1px solid #39ffb6!important;
+ box-shadow:0 0 4px rgba(57,255,182,.65),0 0 10px rgba(0,225,190,.28),inset 0 0 4px rgba(57,255,182,.12);
+ transition:box-shadow .2s ease,filter .2s ease,transform .2s ease;
+}
+button:hover,button:focus-visible{
+ border-color:#7affd2!important;
+ box-shadow:0 0 6px #39ffb6,0 0 14px rgba(0,255,210,.65),0 0 22px rgba(57,255,182,.3),inset 0 0 7px rgba(57,255,182,.22);
+ filter:brightness(1.08);
+ outline:none;
+}
+button:active{transform:translateY(1px);filter:brightness(1.15)}
+.tabs button{border-color:#39ffb6!important}
+.nav button{border-color:rgba(57,255,182,.72)!important;box-shadow:0 0 5px rgba(57,255,182,.42)}
+.nav button.active{color:#16a875;text-shadow:0 0 8px rgba(57,255,182,.8)}
+
+/* REFRESH SERVER — clean loading animation */
+#refreshAnimeOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:rgba(5,17,13,.94);backdrop-filter:blur(8px);transition:opacity .22s ease,visibility .22s ease}
+#refreshAnimeOverlay.active{visibility:visible;opacity:1;pointer-events:all}
+#refreshAnimeOverlay .anime-grid,#refreshAnimeOverlay .anime-beam{display:none}
+#refreshAnimeOverlay .anime-ring{position:absolute;width:154px;aspect-ratio:1;border:3px solid rgba(129,232,177,.15);border-top-color:#75e0a5;border-right-color:#75e0a5;border-radius:50%;box-shadow:0 0 22px rgba(67,207,132,.13);animation:refreshLoaderSpin .9s linear infinite}
+#refreshAnimeOverlay .anime-ring:before{content:"";position:absolute;inset:12px;border:2px solid rgba(129,232,177,.12);border-bottom-color:#b2f3cb;border-radius:50%;animation:refreshLoaderReverse 1.4s linear infinite}
+#refreshAnimeOverlay .anime-ring.ring-two{width:116px;border:1px solid rgba(129,232,177,.24);border-left-color:rgba(129,232,177,.75);border-bottom-color:rgba(129,232,177,.75);box-shadow:none;animation:refreshLoaderReverse 2.1s linear infinite}
+#refreshAnimeOverlay .anime-ring.ring-two:before{display:none}
+#refreshAnimeOverlay .anime-core{position:relative;width:16px;height:16px;border:0;border-radius:50%;transform:none;background:#9bf0bd;box-shadow:0 0 10px rgba(115,230,160,.75),0 0 24px rgba(75,200,125,.35);animation:refreshLoaderPulse 1.2s ease-in-out infinite}
+#refreshAnimeOverlay .anime-core:before,#refreshAnimeOverlay .anime-core:after{display:none}
+#refreshAnimeOverlay .anime-copy{position:absolute;top:calc(50% + 112px);width:100%;padding:0 18px;text-align:center;color:#effff4;font-weight:700;letter-spacing:1.8px;text-shadow:0 2px 12px rgba(67,207,132,.2)}
+#refreshAnimeOverlay .anime-copy strong{display:block;font-size:clamp(15px,4vw,19px)}
+#refreshAnimeOverlay .anime-copy small{display:block;margin-top:9px;font-size:9px;letter-spacing:1.5px;color:#a9cdb6}
+#refreshAnimeOverlay .anime-progress{width:min(190px,60vw);height:3px;margin:17px auto 0;background:rgba(200,255,220,.14);border-radius:9px;overflow:hidden}
+#refreshAnimeOverlay .anime-progress:after{content:"";display:block;width:34%;height:100%;border-radius:9px;background:#8ce6ad;box-shadow:0 0 8px rgba(115,230,160,.65);animation:refreshLoaderBar 1.25s ease-in-out infinite}
+@keyframes refreshLoaderSpin{to{transform:rotate(360deg)}}
+@keyframes refreshLoaderReverse{to{transform:rotate(-360deg)}}
+@keyframes refreshLoaderPulse{0%,100%{transform:scale(.82);opacity:.75}50%{transform:scale(1.18);opacity:1}}
+@keyframes refreshLoaderBar{0%{transform:translateX(-115%)}100%{transform:translateX(315%)}}
+#refreshServerBtn{position:fixed!important;right:18px!important;bottom:92px!important;z-index:9999!important;display:flex!important;align-items:center;justify-content:center;gap:9px;overflow:hidden;min-height:52px;padding:0 20px!important;border:1px solid rgba(183,255,218,.9)!important;border-radius:999px!important;color:#073b29!important;background:linear-gradient(110deg,#e8fff1 0%,#a8f2c7 48%,#75ddb0 100%)!important;background-size:160% 100%!important;font-size:13px;font-weight:800;letter-spacing:.35px;box-shadow:0 4px 16px rgba(7,80,49,.2),0 0 13px rgba(75,220,145,.22),inset 0 1px 0 #fff!important;text-shadow:none;backdrop-filter:blur(8px);animation:refreshSoftGlow 4s ease-in-out infinite}
+#refreshServerBtn:before{content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#168653;box-shadow:0 0 0 4px rgba(22,134,83,.12);animation:refreshDot 2.4s ease-in-out infinite}
+#refreshServerBtn:after{content:"";position:absolute;top:-40%;left:-45%;width:22%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);pointer-events:none;animation:refreshShine 5.5s ease-in-out infinite}
+#refreshServerBtn.is-refreshing:before{width:12px;height:12px;flex-basis:12px;background:transparent;border:2px solid #087f50;border-top-color:transparent;box-shadow:none;animation:refreshSpin .8s linear infinite}
+#refreshServerBtn.is-refreshing:after{animation:none}
+@keyframes refreshSpin{to{transform:rotate(360deg)}}
+@keyframes refreshSoftGlow{0%,100%{box-shadow:0 4px 15px rgba(7,80,49,.18),0 0 9px rgba(75,220,145,.16),inset 0 1px 0 #fff}50%{box-shadow:0 5px 18px rgba(7,80,49,.23),0 0 16px rgba(75,220,145,.3),inset 0 1px 0 #fff}}
+@keyframes refreshDot{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes refreshShine{0%,65%{left:-45%;opacity:0}72%{opacity:.8}88%,100%{left:130%;opacity:0}}
+#refreshServerBtn:hover,#refreshServerBtn:focus-visible{transform:translateY(-2px);filter:brightness(1.035);box-shadow:0 6px 18px rgba(7,80,49,.24),0 0 16px rgba(75,220,145,.3)!important;outline:none}
+#refreshServerBtn:active{transform:scale(.98)}
+#refreshServerBtn:disabled{opacity:.94;cursor:wait;animation:none}
+@media(max-width:480px){#refreshServerBtn{right:12px!important;bottom:84px!important;min-height:49px;padding:0 16px!important;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#refreshAnimeOverlay *,#refreshServerBtn,#refreshServerBtn:before,#refreshServerBtn:after{animation:none!important;transition:none!important}}
+@media print{.nav,.tabs,.no-print,#refreshServerBtn{display:none!important}}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+ <div class="loginbox">
+  <div style="font-size:48px">🏫</div>
+  <h2>SMK BINA ILMU</h2>
+  <b style="color:#0f4c81">UANG KAS SEKOLAH</b>
+  <p id="loginSub" style="font-size:12px;color:#64748b;margin:10px">Daftar dengan nama, kelas, nomor HP dan sandi.</p>
+  <div class="row">
+   <button class="btn" onclick="mode='daftar';loginUI()">DAFTAR</button>
+   <button class="btn gray" onclick="mode='login';loginUI()">LOGIN</button>
+  </div>
+  <div id="identityFields">
+   <label>NAMA MURID</label><input id="muridNama" placeholder="Nama lengkap">
+   <label>KELAS</label><select id="muridKelas"><option>OTKP</option><option>TKR</option></select>
+  </div>
+  <div id="phoneFields">
+   <label>NOMOR HP / WHATSAPP</label><input id="muridWA" type="tel" placeholder="08xxxxxxxxxx">
+  </div>
+  <label>SANDI</label><input id="muridPass" type="password">
+  <div id="confirmFields"><label>ULANGI SANDI</label><input id="muridPass2" type="password"></div>
+  <button class="btn green" onclick="prosesMurid()" id="loginAction">DAFTAR & MASUK</button>
+  <p id="infoAkun" style="font-size:11px;color:#64748b;margin-top:10px">Terhubung ke server sekolah.</p>
+  <p id="serverStatus" style="font-size:11px;color:#64748b;margin-top:8px">Memeriksa server...</p>
+ </div>
+</div>
+
+<div id="adminLock">
+ <div class="lockbox">
+  <h2>🔐 AREA ADMIN</h2>
+  <p>Password Admin SMK BINA ILMU</p>
+  <input id="pinInput" type="password" placeholder="Masukkan ADMIN_KEY">
+  <button class="btn" onclick="cekPinAdmin()">MASUK ADMIN</button>
+  <button class="btn gray" onclick="$('adminLock').style.display='none'">KEMBALI</button>
+ </div>
+</div>
+
+<div class="header">
+ <div class="topbtn">
+  <button onclick="toggleDark()">🌙 Mode</button>
+  <button onclick="mintaAdmin()">⚙️ Admin</button>
+  <button onclick="logout()">Keluar</button>
+ </div>
+ <div style="font-size:36px">🏫</div>
+ <h1 id="judulSekolah">SMK BINA ILMU</h1>
+ <p id="namaKas">Uang Kas Sekolah</p>
+ <p>Tanggal hari ini • <span id="tglNow"></span></p>
+ <div style="text-align:left;margin-top:12px;background:#ffffff30;padding:12px;border-radius:12px">
+  <div style="display:flex;justify-content:space-between;font-size:12px">
+   <span>🎯 Target: <b id="targetLabel"></b></span><b id="targetPersen">0%</b>
+  </div>
+  <div class="progress"><div id="targetBar"></div></div>
+  <small id="targetSisa"></small>
+ </div>
+ <p style="margin-top:10px">👤 Login: <b id="loginSebagai">-</b></p>
+</div>
+
+<div class="tabs no-print">
+ <button id="tabbtn-dashboard" class="active" onclick="showTab('dashboard')">📊 Dashboard</button>
+ <button id="tabbtn-home" onclick="showTab('home')">🏠 Kas</button>
+ <button id="tabbtn-anggota" onclick="showTab('anggota')">👥 Anggota</button>
+ <button id="tabbtn-laporan" onclick="showTab('laporan')">📄 Laporan</button>
+ <button onclick="mintaAdmin()">⚙️ Admin 🔒</button>
+</div>
+
+<div id="tab-dashboard">
+ <div class="box" id="papanInfoKas" style="border:1px solid #86efac;background:linear-gradient(135deg,#ecfdf5,#eff6ff)">
+  <h3>📢 PAPAN INFO KAS KELAS</h3>
+  <p id="papanKasJudul" style="font-weight:800;font-size:15px;color:#166534">Uang Kas yang Terkumpul Sekarang</p>
+  <div id="papanKasNominal" style="font-size:30px;font-weight:900;color:#15803d;margin:8px 0">Rp 0</div>
+  <p id="papanKasCatatan" style="font-size:13px;color:#475569">Informasi terbaru dari admin/bendahara.</p>
+  <small id="papanKasWaktu" style="display:block;color:#64748b;margin-top:8px"></small>
+  <button id="editPapanKasBtn" class="btn2" type="button" onclick="editNominalPapanKas()" style="display:none;margin-top:10px">✏️ EDIT UANG KAS</button>
+ </div>
+ <div class="cards">
+  <div class="card"><small>📈 Total Masuk</small><b id="totalMasuk" style="color:#16a34a">Rp 0</b></div>
+  <div class="card"><small>📉 Total Keluar</small><b id="totalKeluar" style="color:#dc2626">Rp 0</b></div>
+  <div class="card"><small>👥 Total Anggota</small><b id="totalAnggota">0</b></div>
+  <div class="card"><small>📌 Tunggakan</small><b id="totalTunggakan" style="color:#dc2626">Rp 0</b></div>
+ </div>
+ <div class="box" id="akunSayaCard">
+  <h3>👤 DASHBOARD AKUN SAYA</h3>
+  <p style="font-size:13px;color:#64748b;margin-bottom:10px">Informasi iuran dan tunggakan khusus akun yang sedang login.</p>
+  <div style="background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid #bfdbfe;border-radius:14px;padding:13px;margin-bottom:12px;color:#172033">
+   <small style="color:#475569">Halo, <b id="namaHalo">Murid</b> • Status minggu ini</small>
+   <div id="statusSaya" style="font-size:19px;font-weight:900;margin:7px 0">-</div>
+   <div style="background:#ffffffc9;border-radius:10px;padding:12px">
+    <small>Total seluruh tunggakan pribadi (dicatat admin)</small>
+    <b id="nominalTunggakanSaya" style="display:block;font-size:25px;color:#dc2626;margin-top:4px">Rp 0</b>
+    <small id="tunggakanSaya" style="display:block;color:#64748b;margin-top:4px">Menunggu pencatatan admin</small>
+   </div>
+   <p style="font-size:12px;margin-top:9px;color:#475569">Iuran minggu ini: <b id="iuranSaya">Rp 0</b></p>
+  </div>
+  <h3 style="margin-bottom:5px">🔒 Catatan Tunggakan</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:8px">Nominal ini hanya dapat ditetapkan atau diubah oleh admin. Murid tidak memiliki tombol untuk mengeditnya.</p>
+  <div id="daftarTunggakanSaya"></div>
+  <button class="btn2" type="button" onclick="refreshServer()">⟳ Perbarui dashboard</button>
+ </div>
+ <div class="box"><h3>📊 Ringkasan Bulan Ini</h3><div id="ringkasanDash"></div></div>
+ <div class="box"><h3>🕐 Transaksi Terakhir</h3><div id="terakhirDash"></div></div>
+</div>
+
+<div id="tab-home" class="hidden">
+ <div class="box">
+  <h3>➕ Tambah Transaksi Kas</h3>
+  <label>Jenis Transaksi</label>
+  <select id="jenis"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select>
+  <label>Nominal</label><input id="nominal" type="number">
+  <label>Kategori</label>
+  <select id="kategori"><option>Iuran Kas</option><option>Denda</option><option>Donasi</option><option>Jajan / Konsumsi</option><option>Alat Tulis</option><option>Acara / Event</option><option>Transport</option><option>Lainnya</option></select>
+  <label>Tanggal</label><input id="tanggal" type="date">
+  <label>Nama / Keterangan</label><input id="namaTransaksi">
+  <label>Kelas</label><select id="kelasTransaksi"><option>OTKP</option><option>TKR</option></select>
+  <label>Metode</label><select id="metode"><option>Cash</option><option>Transfer / QRIS</option><option>DANA / OVO</option><option>Bank</option></select>
+  <label>Catatan</label><input id="catatan">
+  <button class="btn" onclick="simpanTransaksi()">💾 SIMPAN TRANSAKSI</button>
+ </div>
+ <div class="box">
+  <h3>📅 Jadwal Piket</h3>
+  <label>Hari</label><select id="piketHari"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select>
+  <label>Nama Petugas</label><input id="piketNama">
+  <label>Tugas</label><input id="piketTugas">
+  <button class="btn orange" onclick="tambahPiket()">TAMBAH PIKET</button>
+  <div id="listPiket"></div>
+ </div>
+ <div class="box">
+  <h3>🧾 Riwayat Kas</h3>
+  <input id="cari" placeholder="Cari transaksi..." oninput="render()">
+  <button class="btn2" type="button" onclick="toggleRiwayatPanel('listTransaksi',this)" aria-expanded="true">▾ Lipat Riwayat Transaksi</button>
+  <div id="listTransaksi"></div>
+  <button class="btn2" onclick="exportCSV()">📥 CSV</button>
+  <button class="btn2" onclick="window.print()">🖨️ Print</button>
+  <button class="btn2" onclick="kirimRekapWA()">📲 Rekap WA</button>
+ </div>
+</div>
+
+<div id="tab-anggota" class="hidden">
+ <div class="box">
+  <h3>👥 Tambah Siswa Manual</h3>
+  <label>Nama</label><input id="namaAnggota">
+  <label>Kelas</label><select id="kelasAnggota"><option>OTKP</option><option>TKR</option></select>
+  <label>Nomor HP</label><input id="waAnggota">
+  <button class="btn" onclick="tambahAnggota()">TAMBAH ANGGOTA</button>
+ </div>
+ <div class="box">
+  <h3>📋 Tagihan Mingguan</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:10px">Periode Senin sampai Minggu. Tagihan yang belum dibayar akan menjadi tunggakan pada minggu berikutnya.</p>
+  <div id="periodeLabel"></div>
+  <button class="btn2" id="toggleSemuaTagihan" type="button" onclick="toggleSemuaTagihanMingguan()">📂 BUKA SEMUA TAGIHAN</button>
+  <div id="listAnggota"></div>
+  <button class="btn orange" onclick="nagihSemua()">📲 NAGIH SEMUA BELUM LUNAS</button>
+ </div>
+ <div class="box">
+  <h3>👤 Pengelolaan Akun Murid</h3>
+  <button class="btn2" id="toggleSemuaAkun" type="button" onclick="toggleSemuaAkunMurid()">📂 BUKA SEMUA AKUN</button>
+  <div id="listAkunMurid"></div>
+ </div>
+ <div class="box"><h3>📊 Rekap Per Kelas</h3><div id="rekapKelas"></div></div>
+</div>
+
+<div id="tab-laporan" class="hidden">
+ <div class="box"><h3>📊 Laporan Bulanan</h3><div id="laporanBulan"></div></div>
+ <div class="box"><h3>📈 Pengeluaran Terbesar</h3><div id="kategoriKeluar"></div></div>
+</div>
+
+<div id="tab-pengaturan" class="hidden">
+ <div class="box">
+  <h3>🔐 Pengaturan Admin</h3>
+  <label>Nama Sekolah</label><input id="setNamaKas">
+  <label>Sub Judul</label><input id="setSubJudul">
+  <label>Nama Admin Utama</label><input id="setAdminNama">
+  <label>💰 Iuran / Minggu</label><input id="setIuran" type="number" min="0">
+  <label>🎯 Target Kas</label><input id="setTarget" type="number" min="0">
+  <label>📲 WA Bendahara</label><input id="setWaAdmin">
+  <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0">
+  <h3>📢 Edit Papan Info Dashboard</h3>
+  <label>Judul Info</label><input id="setPapanJudul" placeholder="Uang Kas yang Terkumpul Sekarang">
+  <label>Nominal uang kas terkumpul (Rp)</label><input id="setPapanNominal" type="number" min="0" step="1" placeholder="Contoh: 1500000">
+  <label>Catatan untuk siswa</label><input id="setPapanCatatan" maxlength="240" placeholder="Contoh: Terima kasih sudah membayar kas tepat waktu.">
+  <label><input id="setPapanAktif" type="checkbox" style="width:auto;margin:0 6px 0 0">Tampilkan papan info di dashboard siswa</label>
+  <button class="btn green" type="button" onclick="simpanPapanInfo()">💾 SIMPAN PAPAN INFO</button>
+  <button class="btn" onclick="simpanPengaturan()">SIMPAN PENGATURAN</button>
+  <button class="btn red" onclick="keluarAdmin()">KELUAR DARI ADMIN</button>
+ </div>
+ <div class="box">
+  <h3>🎯 Reset Target</h3>
+  <p style="font-size:12px;color:#64748b">Mengatur target menjadi Rp 0 tanpa menghapus saldo, transaksi, atau anggota.</p>
+  <button class="btn orange" onclick="resetTarget()">RESET TARGET SAJA</button>
+ </div>
+ <div class="box">
+  <h3>🏖️ Pengaturan Libur Kas</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:10px">Minggu yang bersinggungan dengan jadwal libur tidak dikenai iuran dan tidak dihitung sebagai tunggakan.</p>
+  <label>Nama Libur</label><input id="holidayName" placeholder="Contoh: Libur Semester">
+  <div class="row">
+   <div><label>Tanggal Mulai</label><input id="holidayStart" type="date"></div>
+   <div><label>Tanggal Selesai</label><input id="holidayEnd" type="date"></div>
+  </div>
+  <button class="btn purple" onclick="simpanLibur()">💾 SIMPAN JADWAL LIBUR</button>
+  <button class="btn2" onclick="batalEditLibur()">BATAL EDIT</button>
+  <div id="listLibur"></div>
+ </div>
+ <div class="box">
+  <h3>👥 Admin Tambahan</h3>
+  <label>Nama Admin</label><input id="adminBaruNama">
+  <label>Password</label><input id="adminBaruPass" type="password">
+  <button class="btn green" onclick="tambahAdmin()">TAMBAH ADMIN</button>
+  <div id="listAdmin"></div>
+ </div>
+ <div class="box">
+  <h3>💾 Backup / Restore Global</h3>
+  <button class="btn2" onclick="backup()">⬇️ Backup Global</button>
+  <label class="btn2">⬆️ Restore Global<input type="file" accept=".json" onchange="restore(event)" hidden></label>
+  <button class="btn red" onclick="resetGlobal()">🗑️ RESET GLOBAL</button>
+  <p style="font-size:11px;color:#64748b;margin-top:8px">Reset Global menghapus data bersama di server. Backup terlebih dahulu sebelum menjalankan reset.</p>
+ </div>
+ <div class="box">
+  <h3>🗑️ Kelola Penghapusan Riwayat</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:10px">Penghapusan dilakukan langsung di server dan diverifikasi. Akun, daftar anggota, sesi login, pengaturan, serta tagihan mingguan tetap dipertahankan.</p>
+  <button class="btn2 red" type="button" data-delete-login-history>🗑️ Hapus Permanen Riwayat Login</button>
+  <button class="btn2 red" type="button" data-delete-transactions>🧾 Hapus Permanen Riwayat Transaksi</button>
+ </div>
+ <div class="box">
+  <h3>📋 Log Aktivitas Admin</h3>
+  <button class="btn2" id="toggleActivityLogsBtn" type="button" onclick="toggleLogAktivitasAdmin()">▸ BUKA LOG AKTIVITAS</button>
+  <div id="activityLogs" class="hidden"><div class="empty">Log aktivitas dimuat otomatis saat halaman Admin dibuka.</div></div>
+ </div>
+</div>
+
+<div class="nav no-print">
+ <button id="nav-dashboard" class="active" onclick="showTab('dashboard')"><span>📊</span>Dashboard</button>
+ <button id="nav-home" onclick="showTab('home')"><span>🏠</span>Kas</button>
+ <button id="nav-anggota" onclick="showTab('anggota')"><span>👥</span>Anggota</button>
+ <button id="nav-laporan" onclick="showTab('laporan')"><span>📄</span>Laporan</button>
+ <button onclick="mintaAdmin()"><span>⚙️</span>Admin</button>
+</div>
+
+<button id="refreshServerBtn" type="button" onclick="refreshServer()">⟳ &nbsp; REFRESH SERVER</button>
+<div id="refreshAnimeOverlay" aria-hidden="true"><div class="anime-grid"></div><div class="anime-beam"></div><div class="anime-ring"></div><div class="anime-ring ring-two"></div><div class="anime-core"></div><div class="anime-copy"><strong>REFRESH SERVER</strong><small>SYNCING • DATABASE • LIVE</small><div class="anime-progress"></div></div></div>
+
+<script>
+'use strict';
+
+const API='https://uang-kas-server.amirmaulana603.workers.dev';
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let data=[],members=[],users=[],admins=[],pikets=[],holidays=[];
+let setting={nama:'SMK BINA ILMU',sub:'Uang Kas Sekolah',adminNama:'ADMIN',iuran:10000,target:0,waAdmin:''};
+let currentUser=null,isAdmin=false,mode='daftar',editHolidayId=null,editId=null;
+let authToken='',syncTimer=null,syncBusy=false,syncAgain=false,serverReady=false;
+let lastSaveError='';
+
+const SESSION_STORAGE_KEY='uang_kas_saved_session_v1';
+function tokenSet(v){authToken=v||''}
+function getToken(){return authToken}
+function simpanSesiPerangkat(){
+ if(!authToken)return;
+ try{
+  localStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify({
+   token:authToken,
+   role:isAdmin?'admin':'student',
+   user:currentUser||null,
+   savedAt:Date.now()
+  }));
+ }catch(e){console.warn('Sesi tidak dapat disimpan di perangkat:',e)}
+}
+function hapusSesiPerangkat(){
+ try{localStorage.removeItem(SESSION_STORAGE_KEY)}catch(e){}
+ tokenSet('');
+}
+async function pulihkanSesiPerangkat(){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)||'null')}catch(e){}
+ if(!saved||!saved.token){
+  $('loginPage').style.display='flex';
+  return;
+ }
+ tokenSet(saved.token);
+ isAdmin=saved.role==='admin';
+ currentUser=saved.user||null;
+ setServerStatus('⏳ Memulihkan sesi login...','#0d9488');
+ try{
+  if(isAdmin){
+   await loadAdminState();
+   $('loginPage').style.display='none';
+   render();
+   showTab('dashboard');
+   setServerStatus('✓ Sesi admin dipulihkan. Tidak perlu login ulang.','#16a34a');
+  }else{
+   const r=await api('/api/student/state');
+   applyState(unpackState(r));
+   currentUser=r.user||currentUser;
+   if(!currentUser)throw new Error('Data akun tidak ditemukan.');
+   simpanSesiPerangkat();
+   serverReady=true;
+   $('loginPage').style.display='none';
+   render();
+   showTab('dashboard');
+   setServerStatus('✓ Sesi siswa dipulihkan. Tidak perlu login ulang.','#16a34a');
+  }
+ }catch(e){
+  if(/401|sesi.*tidak valid|akses ditolak|unauthorized/i.test(String(e.message))){
+   hapusSesiPerangkat();
+   currentUser=null;isAdmin=false;
+   $('loginPage').style.display='flex';
+   setServerStatus('Sesi sudah berakhir. Silakan login kembali.','#dc2626');
+  }else{
+   // Pertahankan token jika hanya jaringan/server yang sedang bermasalah.
+   $('loginPage').style.display='flex';
+   setServerStatus('Sesi tersimpan, tetapi server belum terhubung. Periksa internet lalu coba lagi.','#dc2626');
+  }
+ }
+}
+function fmt(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normal(s){return String(s||'').trim().toLowerCase()}
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateObj(s){let a=String(s||today()).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
+function dateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(s,n){let d=dateObj(s);d.setDate(d.getDate()+n);return dateStr(d)}
+function weekStart(s){let d=dateObj(s),day=d.getDay();d.setDate(d.getDate()-(day===0?6:day-1));return dateStr(d)}
+function weekEnd(s){return addDays(s,6)}
+function weekLabel(w){return dateObj(w).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+' – '+dateObj(weekEnd(w)).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function updateTanggalHeader(){
+ const el=$('tglNow');
+ if(el)el.innerText=dateObj(today()).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
+function requireAdmin(){if(!isAdmin){alert('Fitur ini hanya untuk Admin.');return false}return true}
+
+async function api(path,method='GET',body=null,token=getToken()){
+ let headers={'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ let res=await fetch(API+path,{method,headers,body:body===null?undefined:JSON.stringify(body),cache:'no-store'});
+ let raw=await res.text(),j={};
+ try{j=raw?JSON.parse(raw):{}}catch(e){j={message:raw}}
+ if(!res.ok)throw new Error([j.error||j.message||('Server error '+res.status),j.detail].filter(Boolean).join(' — '));
+ return j;
+}
+function unpackState(r){
+ let s=r?.state||r?.data?.state||r?.data||r;
+ if(s?.state&&typeof s.state==='object')s=s.state;
+ if(s?.state_json){try{s=JSON.parse(s.state_json)}catch(e){}}
+ return s||{};
+}
+function applyState(s){
+ data=Array.isArray(s.data)?s.data:[];
+ members=Array.isArray(s.members)?s.members:[];
+ users=Array.isArray(s.users)?s.users:[];
+ admins=Array.isArray(s.admins)?s.admins:[];
+ pikets=Array.isArray(s.pikets)?s.pikets:(Array.isArray(s.piket)?s.piket:[]);
+ holidays=Array.isArray(s.holidays)?s.holidays:[];
+ setting={...setting,...(s.setting||{})};
+ if(setting.target==null)setting.target=0;
+ members.forEach(m=>{m.createdAt||=today();m.weeklyBills||={};m.wa||=''});
+}
+function statePayload(){return {data,members,users,admins,pikets,holidays,setting}}
+
+async function loadAdminState(){
+ let r=await api('/api/state');
+ applyState(unpackState(r));
+ // Setiap kali admin membuka atau memuat ulang aplikasi, lengkapi periode
+ // mingguan yang terlewat. Periode libur otomatis dibebaskan dan disimpan.
+ let weeklyChanged=false;
+ members.forEach(m=>{if(ensureBills(m))weeklyChanged=true});
+ serverReady=true;render();
+ if(weeklyChanged){
+  try{
+   await api('/api/state','PUT',{state:statePayload()});
+   setServerStatus('✓ Tagihan mingguan diperbarui dan tersimpan ke server.','#16a34a');
+  }catch(e){
+   setServerStatus('Tagihan diperbarui di perangkat, tetapi sinkronisasi tertunda: '+e.message,'#dc2626');
+   console.error('Sinkronisasi tagihan mingguan:',e);
+  }
+ }
+}
+async function loadStudentState(){
+ let r=await api('/api/student/state');
+ applyState(unpackState(r));
+ serverReady=true;render();
+}
+async function saveAll(){
+ if(!isAdmin||!getToken())return;
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(syncState,500);
+}
+async function syncState(){
+ if(!isAdmin||!getToken())return;
+ if(syncBusy){syncAgain=true;return}
+ syncBusy=true;
+ try{
+  await api('/api/state','PUT',{state:statePayload()});
+  lastSaveError='';
+  $('serverStatus').innerText='✓ Data tersinkron ke server';
+ }catch(e){
+  lastSaveError=e.message;
+  $('serverStatus').innerText='Gagal sinkron: '+e.message;
+  console.error(e);
+ }finally{
+  syncBusy=false;
+  if(syncAgain){syncAgain=false;syncState()}
+ }
+}
+async function refreshAfterChange(){await loadAdminState()}
+async function refreshServer(){
+ const btn=$('refreshServerBtn'),overlay=$('refreshAnimeOverlay');
+ const mulaiAnimasi=Date.now();
+ if(overlay){overlay.classList.add('active');overlay.setAttribute('aria-hidden','false')}
+ if(btn){
+  btn.disabled=true;btn.classList.add('is-refreshing');
+  btn.textContent='⚡ REFRESHING...';
+  setTimeout(()=>btn.classList.remove('is-refreshing'),3000);
+ }
+ try{
+  if(!getToken()||(!isAdmin&&!currentUser)){
+   await checkServer();
+   if(btn)btn.textContent='✓ SERVER DIPERIKSA';
+   setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}},1300);
+   return;
+  }
+  setServerStatus('⏳ Mengambil data terbaru dari server...','#0d9488');
+  if(isAdmin){
+   const adaPerubahanTertunda=!!syncTimer;
+   clearTimeout(syncTimer);syncTimer=null;
+   while(syncBusy)await new Promise(resolve=>setTimeout(resolve,120));
+   if(adaPerubahanTertunda){
+    await syncState();
+    if(lastSaveError)throw new Error('Perubahan lokal belum berhasil disimpan: '+lastSaveError);
+   }
+   await loadAdminState();
+  }else{
+   await loadStudentState();
+  }
+  setServerStatus('✓ Data terbaru berhasil dimuat. Sesi login tetap aktif.','#16a34a');
+  if(btn)btn.textContent='✓ DATA TERBARU';
+  setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}},1300);
+ }catch(e){
+  setServerStatus('Gagal refresh server: '+e.message,'#dc2626');
+  alert('Gagal memperbarui data: '+e.message+'\nSesi login tidak dihapus.');
+  if(btn){btn.disabled=false;btn.textContent='⟳  REFRESH SERVER'}
+ }finally{
+  const sisa=Math.max(0,3000-(Date.now()-mulaiAnimasi));
+  if(sisa)await new Promise(resolve=>setTimeout(resolve,sisa));
+  if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true')}
+ }
+}
+function setServerStatus(t,color='#64748b'){
+ $('serverStatus').innerText=t;$('serverStatus').style.color=color;
+}
+async function checkServer(){
+ try{await api('/api/health');setServerStatus('✓ Server sekolah online','#16a34a')}
+ catch(e){setServerStatus('Server tidak dapat dihubungi: '+e.message,'#dc2626')}
+}
+
+function findMember(name){return members.find(m=>normal(m.nama)===normal(name))}
+function holidayForWeek(w){let end=weekEnd(w);return holidays.find(h=>h.mulai<=end&&h.selesai>=w)}
+function ensureBills(m){
+ if(!m.weeklyBills)m.weeklyBills={};
+ let changed=false;
+ let start=weekStart(m.createdAt||today()),end=weekStart(today()),guard=0;
+ // Pemeriksaan berjalan per periode Senin-Minggu, termasuk semua minggu
+ // yang terlewat ketika aplikasi tidak dibuka.
+ while(start<=end&&guard++<520){
+  const h=holidayForWeek(start);
+  const b=m.weeklyBills[start];
+  if(h){
+   if(!b){
+    m.weeklyBills[start]={due:0,remaining:0,paid:false,exempt:true,holidayName:h.nama,createdAt:today()};
+    changed=true;
+   }else if(!b.paid&&(!b.exempt||Number(b.due)!==0||Number(b.remaining)!==0||b.holidayName!==h.nama)){
+    b.due=0;b.remaining=0;b.exempt=true;b.holidayName=h.nama;
+    changed=true;
+   }
+  }else if(!b){
+   const fee=Math.max(0,Number(setting.iuran)||0);
+   m.weeklyBills[start]={due:fee,remaining:fee,paid:false,createdAt:today()};
+   changed=true;
+  }else if(b.exempt){
+   // Setelah masa libur berakhir, tagihan aktif lagi pada Senin
+   // pertama yang tidak bersinggungan dengan tanggal libur.
+   const fee=Math.max(0,Number(setting.iuran)||0);
+   b.due=fee;b.remaining=fee;b.paid=false;b.exempt=false;delete b.holidayName;
+   changed=true;
+  }
+  start=addDays(start,7);
+ }
+ return changed;
+}
+function reconcileHolidays(){members.forEach(m=>ensureBills(m));saveAll()}
+function getBills(m){ensureBills(m);return m.weeklyBills}
+function getUnpaid(m){return Object.entries(getBills(m)).filter(([w,b])=>!b.exempt&&Number(b.remaining)>0).sort((a,b)=>a[0].localeCompare(b[0]))}
+function arrears(m){return getUnpaid(m).reduce((s,[w,b])=>s+Number(b.remaining||0),0)}
+function currentBill(m){
+ let w=weekStart(today()),b=getBills(m)[w],changed=false;
+ const h=holidayForWeek(w);
+ if(!b){
+  const fee=h?0:Math.max(0,Number(setting.iuran)||0);
+  b=getBills(m)[w]={due:fee,remaining:fee,paid:false,exempt:!!h,createdAt:today()};
+  if(h)b.holidayName=h.nama;
+  changed=true;
+ }else if(h&&!b.paid){
+  if(!b.exempt||Number(b.due)!==0||Number(b.remaining)!==0||b.holidayName!==h.nama){
+   b.due=0;b.remaining=0;b.exempt=true;b.holidayName=h.nama;changed=true;
+  }
+ }else if(!h&&!b.exempt){
+  // Tagihan minggu berjalan mengikuti nominal iuran terbaru dari admin.
+  // Pembayaran yang sudah masuk tetap diperhitungkan agar tidak hilang.
+  const fee=Math.max(0,Number(setting.iuran)||0);
+  const oldDue=Math.max(0,Number(b.due)||0);
+  const oldRemaining=Math.max(0,Number(b.remaining)||0);
+  if(oldDue!==fee){
+   const sudahDibayar=Math.max(0,oldDue-oldRemaining);
+   b.due=fee;
+   b.remaining=Math.max(0,fee-sudahDibayar);
+   b.paid=b.remaining===0;
+   changed=true;
+  }
+ }
+ if(changed&&isAdmin)saveAll();
+ return b;
+}
+function getUser(m){return users.find(u=>String(u.memberId)===String(m.id))||users.find(u=>normal(u.nama)===normal(m.nama))}
+
+/* LOGIN MURID DIPERBAIKI: LOGIN MEMAKAI NOMOR HP */
+function loginUI(){
+ const daftar=mode==='daftar';
+ $('identityFields').style.display=daftar?'block':'none';
+ $('phoneFields').style.display='block';
+ $('confirmFields').style.display=daftar?'block':'none';
+ $('loginAction').innerText=daftar?'DAFTAR & MASUK':'LOGIN';
+ $('loginSub').innerText=daftar
+  ?'Daftar dengan nama, kelas, nomor HP dan sandi.'
+  :'Login menggunakan nomor HP dan sandi.';
+ $('infoAkun').innerText='Akun murid tersimpan di server sekolah.';
+ $('muridPass').value='';
+ $('muridPass2').value='';
+}
+async function prosesMurid(){
+ const daftar=mode==='daftar';
+ const nama=$('muridNama').value.trim();
+ const kelas=$('muridKelas').value;
+ const pass=$('muridPass').value;
+ const wa=$('muridWA').value.trim();
+
+ if(!wa||wa.replace(/\D/g,'').length<9)
+  return alert('Nomor HP wajib diisi dan harus valid.');
+ if(!pass||pass.length<6)
+  return alert('Sandi minimal 6 karakter.');
+
+ if(daftar){
+  if(!nama)return alert('Nama murid wajib diisi.');
+  if(pass!==$('muridPass2').value)
+   return alert('Konfirmasi sandi tidak sama.');
+ }
+
+ const tombol=$('loginAction');
+ tombol.disabled=true;
+ tombol.innerText='MENGHUBUNGKAN SERVER...';
+
+ try{
+  let r;
+  if(daftar){
+   r=await api('/api/student/register','POST',{
+    name:nama,
+    class:kelas,
+    phone:wa,
+    password:pass
+   },'');
+  }else{
+   r=await api('/api/student/login','POST',{
+    phone:wa,
+    password:pass
+   },'');
+  }
+
+  const t=r.token||r.data?.token||r.session?.token;
+  if(!t)throw new Error('Server tidak mengirim token login.');
+
+  tokenSet(t);
+  const u=r.user||r.student||r.data?.user||{};
+
+  currentUser={
+   ...u,
+   id:u.id,
+   nama:u.name||u.nama||nama||'Murid',
+   kelas:u.kelas||u.class||kelas||'',
+   wa:u.phone||u.wa||wa
+  };
+  isAdmin=false;
+
+  await loadStudentState();
+  simpanSesiPerangkat();
+
+  $('loginPage').style.display='none';
+  render();
+  showTab('dashboard');
+  setServerStatus('✓ Berhasil login ke server sekolah','#16a34a');
+
+ }catch(e){
+  tokenSet('');
+  currentUser=null;
+  alert((daftar?'Pendaftaran gagal: ':'Login gagal: ')+e.message);
+ }finally{
+  tombol.disabled=false;
+  tombol.innerText=daftar?'DAFTAR & MASUK':'LOGIN';
+ }
+}
+
+function logout(){
+ if(!confirm('Keluar dari akun?'))return;
+ hapusSesiPerangkat();currentUser=null;isAdmin=false;serverReady=false;
+ $('loginPage').style.display='flex';mode='login';loginUI();
+}
+function mintaAdmin(){
+ if(isAdmin){showTab('pengaturan');return}
+ $('adminLock').style.display='flex';
+}
+async function cekPinAdmin(){
+ let p=$('pinInput').value.trim();
+ if(!p)return alert('ADMIN_KEY wajib diisi.');
+ try{
+  let r=await api('/api/admin/login','POST',{key:p,adminKey:p,password:p},'');
+  let t=r.token||r.data?.token||r.session?.token;
+  if(!t)throw new Error('Token admin tidak diterima server.');
+  tokenSet(t);isAdmin=true;
+  await loadAdminState();
+  simpanSesiPerangkat();
+  $('adminLock').style.display='none';$('pinInput').value='';
+  render();showTab('pengaturan');muatLog();
+ }catch(e){tokenSet('');isAdmin=false;alert('Login admin gagal: '+e.message)}
+}
+function keluarAdmin(){
+ if(!requireAdmin())return;
+ isAdmin=false;hapusSesiPerangkat();showTab('dashboard');
+}
+function showTab(id){
+ if(['home','anggota','laporan','pengaturan'].includes(id)&&!isAdmin)
+  return alert('Bagian ini hanya tersedia untuk Admin.');
+ ['dashboard','home','anggota','laporan','pengaturan'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==id));
+ document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('active'));
+ $('tabbtn-'+id)?.classList.add('active');$('nav-'+id)?.classList.add('active');
+ if(id==='anggota')renderAnggota();
+ if(id==='laporan')renderLaporan();
+ if(id==='pengaturan'){renderPengaturan();muatLog()}
+ window.scrollTo(0,0);
+}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('kas_dark',document.body.classList.contains('dark')?'1':'0')}
+if(localStorage.getItem('kas_dark')==='1')document.body.classList.add('dark');
+
+function simpanPengaturan(){
+ if(!requireAdmin())return;
+ setting.nama=$('setNamaKas').value.trim()||'SMK BINA ILMU';
+ setting.sub=$('setSubJudul').value.trim()||'Uang Kas Sekolah';
+ setting.adminNama=$('setAdminNama').value.trim()||'ADMIN';
+ setting.iuran=Math.max(0,Number($('setIuran').value)||0);
+ setting.target=Math.max(0,Number($('setTarget').value)||0);
+ setting.waAdmin=$('setWaAdmin').value.trim();
+ saveAll();render();
+ alert('Pengaturan disimpan. Data akan disinkronkan ke server.');
+}
+function simpanPapanInfo(){
+ if(!requireAdmin())return;
+ const nominalRaw=$('setPapanNominal').value.trim();
+ const nominal=Number(nominalRaw);
+ if(nominalRaw===''||!Number.isSafeInteger(nominal)||nominal<0)return alert('Masukkan nominal kas berupa angka bulat Rp 0 atau lebih.');
+ setting.papanInfo={
+  judul:$('setPapanJudul').value.trim()||'Uang Kas yang Terkumpul Sekarang',
+  nominal,
+  catatan:$('setPapanCatatan').value.trim(),
+  aktif:$('setPapanAktif').checked,
+  diperbarui:new Date().toLocaleString('id-ID')
+ };
+ saveAll();renderPapanInfo();
+ alert('Papan info berhasil disimpan. Perubahan akan disinkronkan ke server dan tampil di dashboard siswa.');
+}
+function renderPengaturan(){
+ $('setPapanJudul').value=setting.papanInfo?.judul||'Uang Kas yang Terkumpul Sekarang';
+ $('setPapanNominal').value=setting.papanInfo?.nominal??'';
+ $('setPapanCatatan').value=setting.papanInfo?.catatan||'';
+ $('setPapanAktif').checked=setting.papanInfo?.aktif!==false;
+ $('setNamaKas').value=setting.nama;$('setSubJudul').value=setting.sub;
+ $('setAdminNama').value=setting.adminNama;$('setIuran').value=setting.iuran;
+ $('setTarget').value=setting.target;$('setWaAdmin').value=setting.waAdmin||'';
+ $('listAdmin').innerHTML=admins.map((a,i)=>`<div class="member"><b>${safe(a.nama)}</b> ${i?'':'(Utama)'} ${i?`<button class="btn2" onclick="hapusAdmin(${i})">Hapus</button>`:''}</div>`).join('')||'<div class="empty">Admin tambahan belum tersedia.</div>';
+ renderLibur();
+}
+function tambahAdmin(){
+ if(!requireAdmin())return;
+ let n=$('adminBaruNama').value.trim(),p=$('adminBaruPass').value;
+ if(!n||!p)return alert('Isi nama dan password.');
+ admins.push({nama:n,pass:p});saveAll();renderPengaturan();
+ $('adminBaruNama').value='';$('adminBaruPass').value='';
+}
+function hapusAdmin(i){if(!requireAdmin()||i===0)return;if(confirm('Hapus admin ini?')){admins.splice(i,1);saveAll();renderPengaturan()}}
+
+function simpanLibur(){
+ if(!requireAdmin())return;
+ let nama=$('holidayName').value.trim(),mulai=$('holidayStart').value,selesai=$('holidayEnd').value;
+ if(!nama||!mulai||!selesai)return alert('Lengkapi nama dan tanggal libur.');
+ if(selesai<mulai)return alert('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+ if(editHolidayId){let h=holidays.find(x=>x.id===editHolidayId);if(h)Object.assign(h,{nama,mulai,selesai})}
+ else holidays.push({id:Date.now(),nama,mulai,selesai});
+ editHolidayId=null;$('holidayName').value='';$('holidayStart').value='';$('holidayEnd').value='';
+ reconcileHolidays();render();renderPengaturan();alert('Jadwal libur tersimpan.');
+}
+function editLibur(id){
+ if(!requireAdmin())return;let h=holidays.find(x=>x.id===id);if(!h)return;
+ editHolidayId=id;$('holidayName').value=h.nama;$('holidayStart').value=h.mulai;$('holidayEnd').value=h.selesai;
+}
+function batalEditLibur(){editHolidayId=null;$('holidayName').value='';$('holidayStart').value='';$('holidayEnd').value=''}
+function hapusLibur(id){
+ if(!requireAdmin())return;
+ if(!confirm('Hapus jadwal libur ini?'))return;
+ holidays=holidays.filter(h=>h.id!==id);reconcileHolidays();render();renderPengaturan();
+}
+function renderLibur(){
+ $('listLibur').innerHTML=holidays.length?holidays.slice().sort((a,b)=>a.mulai.localeCompare(b.mulai)).map(h=>`
+ <div class="member"><b>🏖️ ${safe(h.nama)}</b><br><small>${safe(h.mulai)} sampai ${safe(h.selesai)}</small><br>
+ <button class="btn2" onclick="editLibur(${h.id})">✏️ Edit</button>
+ <button class="btn2" onclick="hapusLibur(${h.id})" style="color:red">🗑️ Hapus</button></div>`).join(''):'<div class="empty">Belum ada jadwal Libur Kas.</div>';
+}
+
+function markBillPaid(id,w){
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ const b=m&&getBills(m)[w];
+ if(!m){alert('Data anggota tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ if(!b){alert('Tagihan minggu tersebut tidak ditemukan.');return;}
+ if(b.exempt){alert('Minggu tersebut Libur Kas, tidak perlu diverifikasi.');return;}
+ if(Number(b.remaining)<=0){alert('Tagihan minggu tersebut sudah lunas.');return;}
+ const amount=Number(b.remaining);
+ if(!confirm('Verifikasi pembayaran '+m.nama+' sebesar '+fmt(amount)+' untuk '+weekLabel(w)+'?'))return;
+ b.remaining=0;b.paid=true;b.paidAt=today();
+ data.unshift({id:Date.now(),jenis:'masuk',nominal:amount,kategori:'Iuran Kas Mingguan',tanggal:today(),nama:m.nama,kelas:m.kelas,metode:'Cash',catatan:'Pembayaran '+weekLabel(w)});
+ saveAll();render();
+ alert('Pembayaran '+m.nama+' berhasil diverifikasi.');
+}
+function setTotalTunggakan(id){
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m)return alert('Data siswa tidak ditemukan.');
+ const awal=m.tunggakanAdmin==null?'':String(m.tunggakanAdmin);
+ const v=prompt('Masukkan TOTAL seluruh tunggakan pribadi siswa '+m.nama+'. Angka ini hanya berubah melalui admin. Masukkan 0 jika sudah tidak memiliki tunggakan.',awal);
+ if(v===null)return;
+ const raw=v.trim().replace(/^rp\s*/i,'').replace(/[.\s]/g,'').replace(/,/g,'');
+ if(raw===''||!/^[0-9]+$/.test(raw))return alert('Nominal tidak valid. Masukkan angka rupiah 0 atau lebih.');
+ const n=Number(raw);
+ if(!Number.isSafeInteger(n)||n<0)return alert('Nominal tidak valid atau terlalu besar.');
+ m.tunggakanAdmin=n;
+ saveAll();
+ render();
+ alert('Total tunggakan '+m.nama+' berhasil dicatat: '+fmt(n)+'. Dashboard akun siswa akan menampilkan angka ini setelah data terbaru dimuat.');
+}
+function adjustBill(id,w){
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m){alert('Data siswa tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ const bills=getBills(m);
+ const week=String(w||weekStart(today()));
+ const b=week===weekStart(today())?currentBill(m):bills[week];
+ if(!b){alert('Tagihan minggu tersebut tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ if(b.exempt){alert('Minggu tersebut Libur Kas, tagihan tidak dapat diubah.');return;}
+ const v=prompt('Masukkan nominal bebas dalam rupiah untuk '+weekLabel(week)+'. Contoh: 4000, 4.000, atau 0 untuk lunas.',String(Number(b.remaining)||0));
+ if(v===null)return;
+ const raw=v.trim().replace(/^rp\\s*/i,'').replace(/\\s/g,'');
+ if(raw===''||!/^[0-9.,]+$/.test(raw))return alert('Nominal tidak valid. Masukkan angka rupiah 0 atau lebih.');
+ const digits=raw.replace(/[.,]/g,'');
+ const n=Number(digits);
+ if(!Number.isSafeInteger(n)||n<0)return alert('Nominal tidak valid atau terlalu besar.');
+ b.remaining=n;b.paid=n===0;b.adjustedAt=today();saveAll();render();
+ alert('Sisa tagihan '+m.nama+' untuk '+weekLabel(week)+' berhasil diperbarui menjadi '+fmt(n)+'.');
+}
+function tambahAnggota(){
+ if(!requireAdmin())return;
+ let n=$('namaAnggota').value.trim(),wa=$('waAnggota').value.trim();
+ if(!n)return alert('Isi nama siswa.');
+ if(findMember(n))return alert('Nama sudah terdaftar.');
+ let m={id:Date.now(),nama:n,kelas:$('kelasAnggota').value,wa,createdAt:today(),weeklyBills:{}};
+ members.push(m);ensureBills(m);saveAll();render();$('namaAnggota').value='';$('waAnggota').value='';
+}
+function editAnggota(id){
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m){alert('Data siswa tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ const n=prompt('Nama siswa:',m.nama);
+ if(n===null)return;
+ if(!n.trim())return alert('Nama siswa tidak boleh kosong.');
+ const wa=prompt('Nomor HP:',m.wa||'');
+ if(wa===null)return;
+ const k=prompt('Kelas (OTKP atau TKR):',m.kelas||'OTKP');
+ if(k===null)return;
+ const kelas=k.trim().toUpperCase();
+ if(!['OTKP','TKR'].includes(kelas))return alert('Kelas harus OTKP atau TKR.');
+ m.nama=n.trim();m.wa=wa.trim();m.kelas=kelas;
+ const u=getUser(m);
+ if(u){u.nama=m.nama;u.wa=m.wa;u.kelas=m.kelas;}
+ saveAll();render();
+ alert('Data siswa '+m.nama+' berhasil diperbarui.');
+}
+function hapusAkunMurid(id){
+ if(!requireAdmin())return;
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m){alert('Data anggota tidak ditemukan. Muat ulang halaman lalu coba lagi.');return;}
+ if(!confirm('Hapus akun login dan data anggota '+m.nama+'?'))return;
+ const key=String(id);
+ users=users.filter(u=>String(u.memberId)!==key&&normal(u.nama)!==normal(m.nama));
+ members=members.filter(x=>String(x.id)!==key);
+ saveAll();
+ render();
+ alert('Akun '+m.nama+' berhasil dihapus dari tampilan. Perubahan sedang disinkronkan ke server.');
+}
+function updatePhone(id){
+ if(!requireAdmin())return;let m=members.find(x=>String(x.id)===String(id));if(!m)return;
+ let v=prompt('Nomor HP:',m.wa||'');if(v===null)return;m.wa=v.trim();
+ let u=getUser(m);if(u)u.wa=m.wa;saveAll();renderAnggota()
+}
+function nomorWhatsAppIndonesia(value){
+ let no=String(value||'').replace(/\D/g,'');
+ if(no.startsWith('00'))no=no.slice(2);
+ if(no.startsWith('0'))no='62'+no.slice(1);
+ else if(no.startsWith('8'))no='62'+no;
+ return no;
+}
+function nagih(nama,wa){
+ if(!requireAdmin())return;
+ let no=nomorWhatsAppIndonesia(wa);
+ if(!no||no.length<10||no.length>15)return alert('Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau 628xxxxxxxxxx.');
+ let m=findMember(nama);
+ if(!m)return alert('Data siswa tidak ditemukan. Muat ulang halaman lalu coba lagi.');
+ const tagihanMingguIni=currentBill(m);
+ const totalMingguIni=tagihanMingguIni.exempt?0:Math.max(0,Number(tagihanMingguIni.remaining)||0);
+ const totalSemuaTunggakan=(m.tunggakanAdmin!==null&&m.tunggakanAdmin!==undefined&&m.tunggakanAdmin!==''&&Number.isFinite(Number(m.tunggakanAdmin)))?Math.max(0,Number(m.tunggakanAdmin)):arrears(m);
+ let msg=`Halo ${nama}, pengingat iuran kas ${setting.nama}.\n\nTunggakan minggu ini: ${fmt(totalMingguIni)}.\nTotal seluruh tunggakan: ${fmt(totalSemuaTunggakan)}.\n\nMohon konfirmasi pembayaran kepada bendahara.`;
+ const url='https://wa.me/'+no+'?text='+encodeURIComponent(msg);
+ // Di APK gunakan jembatan Android; di browser buka tautan HTTPS WhatsApp.
+ if(window.Android && typeof window.Android.openWhatsApp==='function'){
+   try { window.Android.openWhatsApp(no,msg); return; }
+   catch(e) { console.error('WhatsApp bridge:',e); }
+ }
+ window.location.href=url;
+}
+function nagihSemua(){
+ if(!requireAdmin())return;
+ let m=members.find(x=>arrears(x)>0&&x.wa);
+ if(!m)return alert('Tidak ada siswa dengan tunggakan dan nomor HP.');
+ nagih(m.nama,m.wa);alert('Pesan untuk siswa pertama dibuka. Gunakan tombol Nagih pada siswa lain.');
+}
+function renderAnggota(){
+ $('periodeLabel').innerText='Periode: '+weekLabel(weekStart(today()));
+ $('listAnggota').innerHTML=members.length?members.map(m=>{
+  let bills=getBills(m),w=weekStart(today()),cur=currentBill(m),unpaid=getUnpaid(m),total=arrears(m);
+  let status=cur.exempt?'🏖️ LIBUR KAS':cur.remaining===0?'✅ LUNAS':'❌ BELUM LUNAS';
+  let cls=cur.exempt?'holiday':cur.remaining===0?'':'no';
+  return `<details class="member tagihan-lipat">
+   <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0">
+    <span><b>👤 ${safe(m.nama)}</b><br><small style="font-weight:400;color:#64748b">${safe(m.kelas)} • ${safe(m.wa||'Nomor HP belum diisi')}</small></span>
+    <span class="pill ${cls}">${status}</span>
+   </summary>
+   <div style="padding-top:10px">
+   <p style="font-size:12px;margin-top:8px">Tagihan minggu ini: <b>${cur.exempt?'Rp 0 (Libur Kas)':fmt(cur.remaining)}</b><br>Total tunggakan yang dicatat admin: <b style="color:#dc2626">${m.tunggakanAdmin==null?'Belum dicatat':fmt(m.tunggakanAdmin)}</b></p>
+   <div style="margin-top:8px">
+   <button class="btn2" type="button" data-set-total-arrears="${String(m.id)}">✏️ Atur total tunggakan pribadi</button>
+   ${unpaid.map(([x,b])=>`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi ${safe(x)}</button>`).join('')}
+   <button class="btn2" type="button" data-adjust-bill-id="${String(m.id)}" data-adjust-bill-week="${String(w)}">✏️ Ubah minggu ini</button>
+   <button class="btn2" type="button" data-edit-siswa="${String(m.id)}" onclick="editAnggota(this.dataset.editSiswa)">✏️ Edit siswa</button>
+   <button class="btn2" onclick="updatePhone(${m.id})">📱 Ubah HP</button>
+   <button class="btn2" onclick="nagih('${safe(m.nama)}','${safe(m.wa)}')">📲 Nagih</button>
+   <button class="btn2" style="color:red" type="button" data-hapus-akun="${String(m.id)}">🗑️ Hapus</button>
+   </div>
+   <details style="margin-top:10px"><summary>Riwayat tagihan mingguan</summary>
+   ${Object.entries(bills).sort((a,b)=>b[0].localeCompare(a[0])).map(([x,b])=>`
+   <div class="item" style="font-size:12px;display:block">
+    <b>${safe(weekLabel(x))}</b> — ${b.exempt?'<span style="color:#2563eb">🏖️ LIBUR KAS: '+safe(b.holidayName||'Libur')+'</span>':b.remaining===0?'<span style="color:#16a34a">LUNAS</span>':fmt(b.remaining)}
+    ${!b.exempt?`<div><button class="btn2" type="button" data-adjust-bill-id="${String(m.id)}" data-adjust-bill-week="${String(x)}">✏️ Ubah sisa minggu ini</button>${b.remaining>0?`<button class="btn2" type="button" data-verifikasi-id="${String(m.id)}" data-verifikasi-week="${String(x)}">✅ Verifikasi lunas</button>`:''}</div>`:''}
+   </div>`).join('')}
+   </details>
+   </div>
+  </details>`;
+ }).join(''):'<div class="empty">Belum ada anggota.</div>';
+ const toggleTagihan=$('toggleSemuaTagihan');
+ if(toggleTagihan)toggleTagihan.innerText='📂 BUKA SEMUA TAGIHAN';
+ let per={};members.forEach(m=>{let k=m.kelas||'Lainnya';per[k]??={j:0,l:0};per[k].j++;if(currentBill(m).exempt||currentBill(m).remaining===0)per[k].l++});
+ $('rekapKelas').innerHTML=Object.entries(per).map(([k,v])=>`<div class="item"><b>${safe(k)}</b><span>${v.l}/${v.j} lunas / libur</span></div>`).join('')||'Belum ada data';
+ $('listAkunMurid').innerHTML=users.map((u,i)=>{let m=members.find(x=>String(x.id)===String(u.memberId))||findMember(u.nama);return `<details class="member akun-lipat"><summary style="cursor:pointer;font-weight:700;padding:5px 0">${safe(u.nama)} <small style="font-weight:400;color:#64748b">• ${safe(u.kelas||'')}</small></summary><div style="padding:8px 0 2px"><small>${safe(u.wa||'Nomor HP belum diisi')}</small>${m?`<div><button class="btn2" onclick="updatePhone(${m.id})">Ubah HP</button><button class="btn2" type="button" data-hapus-akun="${String(m.id)}">Hapus akun</button></div>`:''}</div></details>`}).join('')||'<div class="empty">Belum ada akun murid.</div>';
+ const toggle=$('toggleSemuaAkun');
+ if(toggle)toggle.innerText='📂 BUKA SEMUA AKUN';
+}
+
+function toggleSemuaTagihanMingguan(){
+ const items=[...document.querySelectorAll('#listAnggota details.tagihan-lipat')];
+ if(!items.length)return;
+ const bukaSemua=items.some(item=>!item.open);
+ items.forEach(item=>item.open=bukaSemua);
+ const btn=$('toggleSemuaTagihan');
+ if(btn)btn.innerText=bukaSemua?'📁 LIPAT SEMUA TAGIHAN':'📂 BUKA SEMUA TAGIHAN';
+}
+function toggleSemuaAkunMurid(){
+ const items=[...document.querySelectorAll('#listAkunMurid details.akun-lipat')];
+ if(!items.length)return;
+ const bukaSemua=items.some(item=>!item.open);
+ items.forEach(item=>item.open=bukaSemua);
+ const btn=$('toggleSemuaAkun');
+ if(btn)btn.innerText=bukaSemua?'📁 LIPAT SEMUA AKUN':'📂 BUKA SEMUA AKUN';
+}
+function simpanTransaksi(){
+ if(!requireAdmin())return;
+ let n=Number($('nominal').value),nama=$('namaTransaksi').value.trim();
+ if(n<=0||!nama)return alert('Isi nominal dan nama.');
+ let t={id:editId||Date.now(),jenis:$('jenis').value,nominal:n,kategori:$('kategori').value,tanggal:$('tanggal').value||today(),nama,kelas:$('kelasTransaksi').value,metode:$('metode').value,catatan:$('catatan').value};
+ if(editId){data=data.map(x=>x.id===editId?t:x);editId=null}else data.unshift(t);
+ saveAll();$('nominal').value='';$('namaTransaksi').value='';$('catatan').value='';render();
+}
+function editTransaksi(id){
+ if(!requireAdmin())return;let d=data.find(x=>x.id===id);if(!d)return;
+ editId=id;$('jenis').value=d.jenis;$('nominal').value=d.nominal;$('kategori').value=d.kategori;$('tanggal').value=d.tanggal;$('namaTransaksi').value=d.nama;$('kelasTransaksi').value=d.kelas;$('metode').value=d.metode;$('catatan').value=d.catatan||'';showTab('home');
+}
+function hapusTransaksi(id){if(!requireAdmin())return;if(confirm('Hapus transaksi?')){data=data.filter(x=>x.id!==id);saveAll();render()}}
+function tambahPiket(){
+ if(!requireAdmin())return;let n=$('piketNama').value.trim();if(!n)return alert('Isi nama petugas.');
+ pikets.push({id:Date.now(),hari:$('piketHari').value,nama:n,tugas:$('piketTugas').value});saveAll();renderPiket();
+}
+function renderPiket(){
+ $('listPiket').innerHTML=pikets.map(p=>`<div class="item"><span><b>${safe(p.hari)} — ${safe(p.nama)}</b><br><small>${safe(p.tugas)}</small></span><button class="btn2" onclick="hapusPiket(${p.id})">Hapus</button></div>`).join('')||'<div class="empty">Belum ada jadwal piket.</div>';
+}
+function hapusPiket(id){if(!requireAdmin())return;pikets=pikets.filter(x=>x.id!==id);saveAll();renderPiket()}
+function download(content,name,type){
+ let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportCSV(){
+ if(!requireAdmin())return;
+ let csv='Tanggal,Nama,Kelas,Kategori,Jenis,Nominal,Metode,Catatan\n';
+ data.forEach(d=>csv+=[d.tanggal,d.nama,d.kelas,d.kategori,d.jenis,d.nominal,d.metode,d.catatan].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')+'\n');
+ download('\uFEFF'+csv,'kas-SMK-BINA-ILMU.csv','text/csv');
+}
+async function backup(){
+ if(!requireAdmin())return;
+ try{
+  let r=await api('/api/admin/backup');
+  let s=unpackState(r);
+  download(JSON.stringify(s,null,2),'backup-global-kas-SMK-BINA-ILMU.json','application/json');
+  alert('Backup global berhasil dibuat.');
+ }catch(e){
+  download(JSON.stringify(statePayload(),null,2),'backup-global-kas-SMK-BINA-ILMU.json','application/json');
+  alert('Backup dari data yang sedang terbuka dibuat. Pesan server: '+e.message);
+ }
+}
+async function restore(e){
+ if(!requireAdmin())return;
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=async()=>{
+  try{
+   let j=JSON.parse(r.result);
+   if(!Array.isArray(j.data)||!Array.isArray(j.members))throw new Error('Format backup tidak valid.');
+   if(!confirm('Pulihkan seluruh data dari file backup ini ke server?'))return;
+   await api('/api/admin/restore','POST',{state:j});
+   await loadAdminState();alert('Restore global berhasil.');
+  }catch(err){alert('Restore gagal: '+err.message)}
+  finally{e.target.value=''}
+ };
+ r.readAsText(f);
+}
+async function resetTarget(){
+ if(!requireAdmin())return;
+ if(!confirm('Atur target kas menjadi Rp 0? Saldo, transaksi, dan anggota tidak akan dihapus.'))return;
+ try{
+  await api('/api/admin/reset-target','POST',{});
+  await loadAdminState();renderPengaturan();
+  alert('Target berhasil direset. Data kas tetap aman.');
+ }catch(e){alert('Reset target gagal: '+e.message)}
+}
+async function resetGlobal(){
+ if(!requireAdmin())return;
+ if(!confirm('PERINGATAN! Semua transaksi, anggota, akun murid, jadwal piket dan data kas global akan dihapus. Lanjutkan?'))return;
+ if(!confirm('Pastikan backup sudah dibuat. Reset Global tidak dapat dibatalkan. Lanjutkan sekali lagi?'))return;
+ let phrase=prompt('Ketik RESET GLOBAL UANG KAS untuk konfirmasi:');
+ if(phrase!=='RESET GLOBAL UANG KAS')return alert('Konfirmasi tidak cocok. Reset dibatalkan.');
+ try{
+  await backup();
+  await api('/api/admin/reset-global','POST',{confirmation:'RESET GLOBAL UANG KAS'});
+  data=[];members=[];users=[];pikets=[];holidays=[];
+  setting.target=0;
+  await loadAdminState();render();renderPengaturan();muatLog();
+  alert('Reset Global berhasil.');
+ }catch(e){alert('Reset Global gagal: '+e.message)}
+}
+async function hapusSemuaRiwayatLogin(){
+ if(!requireAdmin())return;
+ if(!confirm('HAPUS PERMANEN semua riwayat LOGIN SISWA dan LOGIN ADMIN? Akun, sesi login yang sedang aktif, data transaksi, dan tagihan tidak akan dihapus.'))return;
+ const btn=document.querySelector('[data-delete-login-history]');
+ if(btn){btn.disabled=true;btn.textContent='Menghapus riwayat login...'}
+ try{
+  const r=await api('/api/admin/login-history/clear-all','POST',{confirmation:'HAPUS SEMUA RIWAYAT LOGIN'});
+  if(!r.success)throw new Error(r.error||'Server gagal menghapus riwayat login.');
+  const fresh=await api('/api/admin/logs');
+  const stillThere=(fresh.logs||[]).some(x=>['LOGIN ADMIN','LOGIN SISWA'].includes(String(x.action||'').trim().toUpperCase()));
+  if(stillThere)throw new Error('Verifikasi gagal: masih ada riwayat login di server.');
+  await muatLog();
+  alert(r.message||'Semua riwayat login berhasil dihapus permanen. Akun dan sesi tetap aman.');
+ }catch(e){alert('Gagal menghapus riwayat login: '+e.message);await muatLog()}
+ finally{if(btn){btn.disabled=false;btn.textContent='🗑️ Hapus Permanen Riwayat Login'}}
+}
+async function hapusRiwayatTransaksi(){
+ if(!requireAdmin())return;
+ if(!confirm('HAPUS PERMANEN seluruh riwayat transaksi pemasukan dan pengeluaran? Akun, anggota, sesi login, pengaturan, saldo tagihan mingguan, dan catatan tunggakan pribadi TIDAK dihapus.'))return;
+ if(prompt('Ketik HAPUS RIWAYAT TRANSAKSI untuk konfirmasi:')!=='HAPUS RIWAYAT TRANSAKSI')return alert('Konfirmasi tidak cocok. Tidak ada data yang dihapus.');
+ const btn=document.querySelector('[data-delete-transactions]');
+ if(btn){btn.disabled=true;btn.textContent='Menghapus transaksi...'}
+ try{
+  // Selesaikan sinkronisasi tertunda terlebih dahulu agar data terbaru tidak menimpa penghapusan.
+  const adaPerubahanTertunda=!!syncTimer;
+  clearTimeout(syncTimer);syncTimer=null;
+  while(syncBusy)await new Promise(resolve=>setTimeout(resolve,120));
+  if(adaPerubahanTertunda){
+   await syncState();
+   if(lastSaveError)throw new Error('Perubahan sebelumnya belum tersimpan: '+lastSaveError);
+  }
+  const r=await api('/api/admin/clear-transaction-history','POST',{confirmation:'HAPUS RIWAYAT TRANSAKSI'});
+  if(!r.success)throw new Error(r.error||'Server gagal menghapus riwayat transaksi.');
+  const fresh=await api('/api/state');
+  const freshState=fresh.state||fresh.data?.state||{};
+  if(Array.isArray(freshState.data)&&freshState.data.length!==0)throw new Error('Verifikasi gagal: masih ada transaksi di server.');
+  await loadAdminState();
+  renderLaporan();
+  alert(r.message||'Riwayat transaksi berhasil dihapus permanen. Data anggota dan tagihan tetap aman.');
+ }catch(e){alert('Gagal menghapus riwayat transaksi: '+e.message)}
+ finally{if(btn){btn.disabled=false;btn.textContent='🧾 Hapus Permanen Riwayat Transaksi'}}
+}
+function toggleLogAktivitasAdmin(){
+ const area=$('activityLogs'),btn=$('toggleActivityLogsBtn');
+ if(!area||!btn)return;
+ const buka=area.classList.contains('hidden');
+ area.classList.toggle('hidden',!buka);
+ btn.textContent=buka?'▾ LIPAT LOG AKTIVITAS':'▸ BUKA LOG AKTIVITAS';
+}
+async function muatLog(){
+ if(!requireAdmin())return;
+ try{
+  const r=await api('/api/admin/logs');
+  const daftar=Array.isArray(r.logs)?r.logs:[];
+  const isi=daftar.map(x=>'<div class="item" style="display:block"><b>'+safe(x.action||'Aktivitas')+'</b><br><small>'+safe(x.actor||'Admin')+' • '+safe(x.created_at||x.createdAt||'')+'</small><div style="font-size:12px">'+safe(x.details||'')+'</div></div>').join('');
+  $('activityLogs').innerHTML=isi||'<div class="empty">Belum ada log aktivitas.</div>';
+ }catch(e){$('activityLogs').innerHTML='<div class="empty">Gagal memuat log: '+safe(e.message)+'</div>'}
+}
+function kirimRekapWA(){
+ if(!requireAdmin())return;
+ let masuk=data.filter(x=>x.jenis==='masuk').reduce((s,x)=>s+x.nominal,0),keluar=data.filter(x=>x.jenis==='keluar').reduce((s,x)=>s+x.nominal,0);
+ let no=(setting.waAdmin||'').replace(/\D/g,'');if(!no)return alert('Isi nomor WA bendahara di pengaturan.');
+ window.open('https://wa.me/'+no+'?text='+encodeURIComponent(`REKAP KAS ${setting.nama}\nSaldo: ${fmt(masuk-keluar)}\nMasuk: ${fmt(masuk)}\nKeluar: ${fmt(keluar)}`),'_blank');
+}
+function renderLaporan(){
+ let months={};data.forEach(d=>{let k=(d.tanggal||today()).slice(0,7);months[k]??={masuk:0,keluar:0};months[k][d.jenis]+=Number(d.nominal)||0});
+ $('laporanBulan').innerHTML=Object.entries(months).sort().reverse().map(([k,v])=>`<div class="item"><b>${k}</b><span>Masuk ${fmt(v.masuk)}<br>Keluar ${fmt(v.keluar)}<br>Net ${fmt(v.masuk-v.keluar)}</span></div>`).join('')||'Belum ada data';
+ let kat={};data.filter(x=>x.jenis==='keluar').forEach(x=>kat[x.kategori]=(kat[x.kategori]||0)+x.nominal);
+ $('kategoriKeluar').innerHTML=Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item">${safe(k)} <b>${fmt(v)}</b></div>`).join('')||'Belum ada pengeluaran';
+}
+function findOwnMember(){
+ if(!currentUser)return null;
+ const memberId=currentUser.memberId??currentUser.member_id??currentUser.studentId??currentUser.student_id;
+ if(memberId!=null){
+  const byId=members.find(m=>String(m.id)===String(memberId));
+  if(byId)return byId;
+ }
+ const phone=String(currentUser.wa||currentUser.phone||'').replace(/\\D/g,'');
+ if(phone){
+  const byPhone=members.find(m=>String(m.wa||'').replace(/\\D/g,'')===phone);
+  if(byPhone)return byPhone;
+ }
+ const name=normal(currentUser.nama||currentUser.name);
+ const kelas=normal(currentUser.kelas||currentUser.class);
+ return members.find(m=>normal(m.nama)===name&&(!kelas||normal(m.kelas)===kelas))
+  ||members.find(m=>normal(m.nama)===name)
+  ||null;
+}
+function renderPapanInfo(){
+ const p=setting.papanInfo&&typeof setting.papanInfo==='object'?setting.papanInfo:{};
+ const aktif=p.aktif!==false;
+ $('papanInfoKas').style.display=aktif?'':'none';
+ $('papanKasJudul').innerText=String(p.judul||'Uang Kas yang Terkumpul Sekarang');
+ $('papanKasNominal').innerText=fmt(Math.max(0,Number(p.nominal)||0));
+ $('papanKasCatatan').innerText=String(p.catatan||'Informasi terbaru dari admin/bendahara.');
+ $('papanKasWaktu').innerText=p.diperbarui?'Terakhir diperbarui: '+p.diperbarui:'Belum ada pembaruan dari admin.';
+ const edit=$('editPapanKasBtn');
+ if(edit)edit.style.display=isAdmin?'inline-block':'none';
+}
+function editNominalPapanKas(){
+ if(!requireAdmin())return;
+ const p=setting.papanInfo&&typeof setting.papanInfo==='object'?setting.papanInfo:{};
+ const raw=prompt('Masukkan jumlah uang kas terkumpul (angka Rupiah):',String(Number(p.nominal)||0));
+ if(raw===null)return;
+ const nominal=Number(raw.trim().replace(/[^0-9]/g,''));
+ if(!Number.isSafeInteger(nominal)||nominal<0)return alert('Nominal tidak valid. Masukkan angka Rupiah tanpa tanda minus.');
+ setting.papanInfo={
+  ...p,
+  judul:p.judul||'Uang Kas yang Terkumpul Sekarang',
+  nominal,
+  aktif:p.aktif!==false,
+  diperbarui:new Date().toLocaleString('id-ID')
+ };
+ saveAll();renderPapanInfo();
+ alert('Jumlah uang kas di papan dashboard berhasil diperbarui.');
+}
+function renderDashboard(){
+ renderPapanInfo();
+ if(!currentUser)return;
+ $('namaHalo').innerText=currentUser.nama||currentUser.name||'Murid';
+ const m=findOwnMember();
+ if(!m){
+  $('statusSaya').innerText='Data anggota belum tersedia';
+  $('tunggakanSaya').innerText='—';
+  $('nominalTunggakanSaya').innerText='—';
+  $('iuranSaya').innerText='—';
+  $('daftarTunggakanSaya').innerHTML='<div class="empty">Akun ini belum terhubung dengan data anggota. Hubungi admin/bendahara untuk mencocokkan akun.</div>';
+ }else{
+  const bill=currentBill(m);
+  const sudahDicatat=Number.isSafeInteger(Number(m.tunggakanAdmin))&&m.tunggakanAdmin!==null&&m.tunggakanAdmin!==''&&Number(m.tunggakanAdmin)>=0;
+  const total=sudahDicatat?Number(m.tunggakanAdmin):null;
+  $('statusSaya').innerHTML=bill.exempt
+   ?'<span style="color:#2563eb">🏖️ LIBUR KAS</span>'
+   :Number(bill.remaining)>0
+    ?'<span style="color:#dc2626">● BELUM LUNAS</span>'
+    :'<span style="color:#16a34a">✓ LUNAS</span>';
+  $('iuranSaya').innerText=fmt(bill.exempt?0:bill.due);
+  $('tunggakanSaya').innerText=sudahDicatat?'Terakhir dicatat oleh admin':'Belum ditetapkan oleh admin';
+  $('nominalTunggakanSaya').innerText=sudahDicatat?fmt(total):'Belum dicatat';
+  $('daftarTunggakanSaya').innerHTML=sudahDicatat
+   ?'<div style="padding:12px;border-radius:12px;background:#eff6ff;color:#1e40af">Nominal di atas adalah total tunggakan pribadi yang ditetapkan admin. Perubahan tagihan mingguan tidak mengubah angka ini secara otomatis.</div>'
+   :'<div style="padding:12px;border-radius:12px;background:#fff7ed;color:#9a3412">Belum ada total tunggakan yang dicatat admin untuk akun ini.</div>';
+ }
+ let bln=today().slice(0,7),mi=data.filter(x=>x.jenis==='masuk'&&String(x.tanggal||'').startsWith(bln)).reduce((s,x)=>s+Number(x.nominal||0),0),ke=data.filter(x=>x.jenis==='keluar'&&String(x.tanggal||'').startsWith(bln)).reduce((s,x)=>s+Number(x.nominal||0),0);
+ $('ringkasanDash').innerHTML=`Pemasukan: <b>${fmt(mi)}</b><br>Pengeluaran: <b>${fmt(ke)}</b><br>Saldo bulan ini: <b>${fmt(mi-ke)}</b>`;
+ $('terakhirDash').innerHTML=data.slice(0,5).map(x=>`<div class="item">${safe(x.nama)} <b>${fmt(x.nominal)}</b></div>`).join('')||'Belum ada transaksi';
+}
+function render(){
+ let masuk=data.filter(x=>x.jenis==='masuk').reduce((s,x)=>s+Number(x.nominal||0),0),keluar=data.filter(x=>x.jenis==='keluar').reduce((s,x)=>s+Number(x.nominal||0),0),saldo=masuk-keluar;
+ $('judulSekolah').innerText=setting.nama;$('namaKas').innerText=setting.sub;
+ updateTanggalHeader();$('totalMasuk').innerText=fmt(masuk);$('totalKeluar').innerText=fmt(keluar);
+ $('totalAnggota').innerText=members.length+' Siswa';
+ $('totalTunggakan').innerText=fmt(members.reduce((s,m)=>s+arrears(m),0));
+ let target=Number(setting.target)||0;
+ $('targetLabel').innerText=target===0?'Belum ditentukan':fmt(target);
+ let p=target===0?0:Math.min(100,Math.max(0,Math.round(saldo/target*100)));
+ $('targetPersen').innerText=p+'%';$('targetBar').style.width=p+'%';
+ $('targetSisa').innerText=target===0?'Target belum ditentukan':saldo>=target?'Target tercapai!':'Sisa '+fmt(target-saldo);
+ $('loginSebagai').innerText=currentUser?(currentUser.nama||currentUser.name):'-';
+ let q=($('cari').value||'').toLowerCase();
+ $('listTransaksi').innerHTML=data.filter(x=>!q||String(x.nama||'').toLowerCase().includes(q)).map(x=>`<div class="item"><span><b>${safe(x.nama)}</b><br><small>${safe(x.tanggal)} • ${safe(x.kategori)} • ${safe(x.kelas)}</small></span><span style="text-align:right"><b style="color:${x.jenis==='masuk'?'#16a34a':'#dc2626'}">${x.jenis==='masuk'?'+':'-'}${fmt(x.nominal)}</b><br>${isAdmin?`<button class="btn2" onclick="editTransaksi(${x.id})">Edit</button><button class="btn2" onclick="hapusTransaksi(${x.id})">Hapus</button>`:''}</span></div>`).join('')||'<div class="empty">Belum ada transaksi.</div>';
+ renderAnggota();renderPiket();renderDashboard();
+}
+function toggleRiwayatPanel(id,button){
+ const panel=$(id);
+ if(!panel)return;
+ const hidden=panel.style.display==='none';
+ panel.style.display=hidden?'':'none';
+ if(button){
+  button.setAttribute('aria-expanded',hidden?'true':'false');
+  button.textContent=hidden
+   ?(id==='listTransaksi'?'▾ Buka Riwayat Transaksi':'▾ Buka Riwayat Aktivitas')
+   :(id==='listTransaksi'?'▴ Lipat Riwayat Transaksi':'▴ Lipat Riwayat Aktivitas');
+ }
+}
+function migrate(){
+ members.forEach(m=>{m.createdAt||=today();m.weeklyBills||={};m.wa||=''});
+ members.forEach(ensureBills);
+}
+
+// Handler hapus akun memakai event delegation agar tetap bekerja di WebView.
+Object.assign(window,{markBillPaid,adjustBill,editAnggota,updatePhone,hapusAkunMurid,muatLog});
+document.addEventListener('click',function(event){
+ const loginHistoryButton=event.target.closest('[data-delete-login-history]');
+ if(loginHistoryButton){event.preventDefault();event.stopPropagation();hapusSemuaRiwayatLogin();return;}
+ const transactionHistoryButton=event.target.closest('[data-delete-transactions]');
+ if(transactionHistoryButton){event.preventDefault();event.stopPropagation();hapusRiwayatTransaksi();return;}
+ const deleteButton=event.target.closest('[data-hapus-akun]');
+ if(deleteButton){
+  event.preventDefault();event.stopPropagation();
+  hapusAkunMurid(deleteButton.getAttribute('data-hapus-akun'));
+  return;
+ }
+ const totalArrearsButton=event.target.closest('[data-set-total-arrears]');
+ if(totalArrearsButton){
+  event.preventDefault();event.stopPropagation();
+  setTotalTunggakan(totalArrearsButton.getAttribute('data-set-total-arrears'));
+  return;
+ }
+ const adjustButton=event.target.closest('[data-adjust-bill-id]');
+ if(adjustButton){
+  event.preventDefault();event.stopPropagation();
+  adjustBill(adjustButton.getAttribute('data-adjust-bill-id'),adjustButton.getAttribute('data-adjust-bill-week'));
+  return;
+ }
+ const verifyButton=event.target.closest('[data-verifikasi-id]');
+ if(verifyButton){
+  event.preventDefault();event.stopPropagation();
+  markBillPaid(verifyButton.getAttribute('data-verifikasi-id'),verifyButton.getAttribute('data-verifikasi-week'));
+  return;
+ }
+
+});
+document.addEventListener('change',function(event){
+ 
+});
+$('tanggal').value=today();
+updateTanggalHeader();
+setInterval(updateTanggalHeader,60000);
+loginUI();render();showTab('dashboard');checkServer();pulihkanSesiPerangkat();
+</script>
+
+<style>
+/* Versi murid: hanya informasi, tanpa antarmuka admin atau menu pengelolaan. */
+.topbtn button[onclick="mintaAdmin()"],.tabs,.nav,#adminLock,
+#tab-home,#tab-anggota,#tab-laporan,#tab-pengaturan,
+#editPapanKasBtn{display:none!important}
+.topbtn{justify-content:flex-end}
+#loginPage .loginbox{max-width:390px}
+#loginPage .loginbox:after{content:"APLIKASI KHUSUS MURID • INFORMASI KAS";display:block;font-size:10px;letter-spacing:1px;color:#64748b;margin-top:12px}
+</style>
+<script>
+/* Kunci antarmuka ini sebagai aplikasi murid. */
+(function(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('uang_kas_saved_session_v1')||'null');
+    if(saved&&saved.role==='admin')localStorage.removeItem('uang_kas_saved_session_v1');
+  }catch(e){}
+  isAdmin=false;
+  window.mintaAdmin=function(){return false};
+  window.cekPinAdmin=function(){return false};
+  window.showTab=function(id){
+    id='dashboard';
+    ['dashboard','home','anggota','laporan','pengaturan'].forEach(t=>{
+      const el=document.getElementById('tab-'+t);
+      if(el)el.classList.toggle('hidden',t!=='dashboard');
+    });
+    window.scrollTo(0,0);
+  };
+  const adminButton=document.querySelector('.topbtn button[onclick="mintaAdmin()"]');
+  if(adminButton)adminButton.remove();
+  const adminLock=document.getElementById('adminLock');
+  if(adminLock)adminLock.remove();
+})();
+</script>
+</body>
+</html>
