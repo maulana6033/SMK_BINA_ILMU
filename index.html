@@ -35,7 +35,7 @@ body.dark .btn2{background:#0f172a;color:white;border-color:#334155}
 .pill.no{background:#fee2e2;color:#dc2626}
 .pill.holiday{background:#dbeafe;color:#1d4ed8}
 .item{padding:10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px}
-.empty{text-align:center;padding:20px;color:#94a3b8}
+.empty{text-align:center;padding:20px;color:#94a3b8}.report-table-wrap{width:100%;overflow-x:auto}.report-table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}.report-table th,.report-table td{padding:9px 7px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}.report-table th{background:#eff6ff;color:#1e40af}.report-positive{color:#16a34a;font-weight:800}.report-negative{color:#dc2626;font-weight:800}body.dark .report-table th{background:#172554;color:#bfdbfe}body.dark .report-table td{border-color:#334155}@media print{body{background:white!important;padding:0!important}#loginPage,.header,.tabs,.nav,#refreshServerBtn,#refreshAnimeOverlay{display:none!important}#tab-laporan{display:block!important}#tab-laporan .box,#tab-laporan .card{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}#tab-laporan .report-head button{display:none!important}}
 .nav{position:fixed;bottom:0;left:0;right:0;background:white;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0 13px;box-shadow:0 -2px 15px #0001;z-index:10}
 body.dark .nav{background:#1e293b}
 .nav button{border:0;background:none;font-size:10px;color:#64748b}
@@ -263,8 +263,15 @@ button:active{transform:translateY(1px);filter:brightness(1.15)}
 </div>
 
 <div id="tab-laporan" class="hidden">
- <div class="box"><h3>📊 Laporan Bulanan</h3><div id="laporanBulan"></div></div>
- <div class="box"><h3>📈 Pengeluaran Terbesar</h3><div id="kategoriKeluar"></div></div>
+ <div class="box report-head"><h3>📑 Pusat Laporan Keuangan</h3><p style="font-size:12px;color:#64748b;margin:-5px 0 12px">Pantau arus kas dan aktivitas transaksi berdasarkan periode.</p>
+ <div class="row"><div><label>Periode</label><select id="reportMonth" onchange="renderLaporan()"><option value="all">Semua periode</option></select></div><div><label>Jenis</label><select id="reportType" onchange="renderLaporan()"><option value="all">Semua jenis</option><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select></div></div>
+ <div class="row"><div><label>Kelas</label><select id="reportClass" onchange="renderLaporan()"><option value="all">Semua kelas</option></select></div><div><label>Kategori</label><select id="reportCategory" onchange="renderLaporan()"><option value="all">Semua kategori</option></select></div></div>
+ <label>Cari transaksi</label><input id="reportSearch" placeholder="Cari nama, catatan, metode..." oninput="renderLaporan()">
+ <button class="btn2" onclick="resetFilterLaporan()">↺ Reset filter</button><button class="btn2" onclick="exportReportCSV()">📥 Unduh CSV</button><button class="btn2" onclick="printReport()">🖨️ Cetak laporan</button></div>
+ <div class="cards"><div class="card"><small>💰 Total Masuk</small><b id="reportMasuk">Rp 0</b></div><div class="card"><small>📉 Total Keluar</small><b id="reportKeluar">Rp 0</b></div><div class="card"><small>💎 Saldo Bersih</small><b id="reportSaldo">Rp 0</b></div><div class="card"><small>🧾 Jumlah Transaksi</small><b id="reportCount">0</b></div></div>
+ <div class="box"><h3>📊 Laporan Bulanan</h3><div id="laporanBulan"></div></div><div class="box"><h3>📈 Pengeluaran Terbesar per Kategori</h3><div id="kategoriKeluar"></div></div>
+ <div class="box"><h3>🏫 Rekap per Kelas</h3><div id="reportByClass"></div></div><div class="box"><h3>💳 Rekap Metode Pembayaran</h3><div id="reportByMethod"></div></div>
+ <div class="box"><h3>🧾 Rincian Transaksi</h3><p id="reportPeriodText" style="font-size:11px;color:#64748b;margin-bottom:8px"></p><div id="reportTransactions"></div></div>
 </div>
 
 <div id="tab-pengaturan" class="hidden">
@@ -1151,11 +1158,31 @@ function kirimRekapWA(){
  let no=(setting.waAdmin||'').replace(/\D/g,'');if(!no)return alert('Isi nomor WA bendahara di pengaturan.');
  window.open('https://wa.me/'+no+'?text='+encodeURIComponent(`REKAP KAS ${setting.nama}\nSaldo: ${fmt(masuk-keluar)}\nMasuk: ${fmt(masuk)}\nKeluar: ${fmt(keluar)}`),'_blank');
 }
+function reportFilteredTransactions(){
+ const month=$('reportMonth')?.value||'all',type=$('reportType')?.value||'all',kelas=$('reportClass')?.value||'all',kategori=$('reportCategory')?.value||'all',q=normal($('reportSearch')?.value||'');
+ return data.filter(d=>{const t=String(d.tanggal||'');const hay=normal([d.nama,d.catatan,d.metode,d.kategori,d.kelas].join(' '));return(month==='all'||t.slice(0,7)===month)&&(type==='all'||d.jenis===type)&&(kelas==='all'||String(d.kelas||'')===kelas)&&(kategori==='all'||String(d.kategori||'')===kategori)&&(!q||hay.includes(q))}).sort((x,y)=>String(y.tanggal||'').localeCompare(String(x.tanggal||'')));
+}
+function resetFilterLaporan(){['reportMonth','reportType','reportClass','reportCategory'].forEach(id=>{if($(id))$(id).value='all'});if($('reportSearch'))$('reportSearch').value='';renderLaporan()}
+function exportReportCSV(){if(!requireAdmin())return;let csv='Tanggal,Nama,Kelas,Kategori,Jenis,Nominal,Metode,Catatan\n';reportFilteredTransactions().forEach(d=>csv+=[d.tanggal,d.nama,d.kelas,d.kategori,d.jenis,d.nominal,d.metode,d.catatan].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')+'\n');download('\uFEFF'+csv,'laporan-kas-SMK-BINA-ILMU.csv','text/csv')}
+function printReport(){if(!requireAdmin())return;window.print()}
 function renderLaporan(){
- let months={};data.forEach(d=>{let k=(d.tanggal||today()).slice(0,7);months[k]??={masuk:0,keluar:0};months[k][d.jenis]+=Number(d.nominal)||0});
- $('laporanBulan').innerHTML=Object.entries(months).sort().reverse().map(([k,v])=>`<div class="item"><b>${k}</b><span>Masuk ${fmt(v.masuk)}<br>Keluar ${fmt(v.keluar)}<br>Net ${fmt(v.masuk-v.keluar)}</span></div>`).join('')||'Belum ada data';
- let kat={};data.filter(x=>x.jenis==='keluar').forEach(x=>kat[x.kategori]=(kat[x.kategori]||0)+x.nominal);
- $('kategoriKeluar').innerHTML=Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item">${safe(k)} <b>${fmt(v)}</b></div>`).join('')||'Belum ada pengeluaran';
+ const keep={month:$('reportMonth')?.value||'all',type:$('reportType')?.value||'all',kelas:$('reportClass')?.value||'all',kategori:$('reportCategory')?.value||'all'};
+ const months=[...new Set(data.map(d=>String(d.tanggal||today()).slice(0,7)))].sort().reverse(),classes=[...new Set(data.map(d=>String(d.kelas||'').trim()).filter(Boolean))].sort(),cats=[...new Set(data.map(d=>String(d.kategori||'').trim()).filter(Boolean))].sort();
+ const fill=(id,arr,label,fn)=>{const e=$(id);e.innerHTML='<option value="all">'+label+'</option>'+arr.map(v=>'<option value="'+safe(v)+'">'+safe(fn?fn(v):v)+'</option>').join('')};
+ fill('reportMonth',months,'Semua periode',m=>{let p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})});fill('reportClass',classes,'Semua kelas');fill('reportCategory',cats,'Semua kategori');
+ [['reportMonth',keep.month],['reportType',keep.type],['reportClass',keep.kelas],['reportCategory',keep.kategori]].forEach(([id,v])=>{if([...$(id).options].some(o=>o.value===v))$(id).value=v});
+ const rows=reportFilteredTransactions(),inc=rows.filter(x=>x.jenis==='masuk').reduce((s,x)=>s+(Number(x.nominal)||0),0),out=rows.filter(x=>x.jenis==='keluar').reduce((s,x)=>s+(Number(x.nominal)||0),0);
+ $('reportMasuk').textContent=fmt(inc);$('reportKeluar').textContent=fmt(out);$('reportSaldo').textContent=fmt(inc-out);$('reportCount').textContent=rows.length.toLocaleString('id-ID');$('reportPeriodText').textContent='Menampilkan '+rows.length+' transaksi • '+(keep.month==='all'?'Semua periode':keep.month);
+ let mm={};data.forEach(d=>{let k=String(d.tanggal||today()).slice(0,7);mm[k]??={masuk:0,keluar:0,count:0};if(d.jenis==='masuk'||d.jenis==='keluar')mm[k][d.jenis]+=(Number(d.nominal)||0);mm[k].count++});
+ $('laporanBulan').innerHTML=Object.entries(mm).sort().reverse().map(([k,v])=>'<div class="item"><b>'+safe(k)+'</b><span style="text-align:right">Masuk '+fmt(v.masuk)+'<br>Keluar '+fmt(v.keluar)+'<br><b>Net '+fmt(v.masuk-v.keluar)+'</b><br><small>'+v.count+' transaksi</small></span></div>').join('')||'<div class="empty">Belum ada data bulanan.</div>';
+ let cat={};data.filter(x=>x.jenis==='keluar').forEach(x=>{let k=x.kategori||'Tanpa kategori';cat[k]=(cat[k]||0)+(Number(x.nominal)||0)});
+ $('kategoriKeluar').innerHTML=Object.entries(cat).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<div class="item">'+safe(k)+' <b>'+fmt(v)+'</b></div>').join('')||'<div class="empty">Belum ada pengeluaran.</div>';
+ let cl={};rows.forEach(x=>{let k=x.kelas||'Tanpa kelas';cl[k]??={masuk:0,keluar:0};if(x.jenis==='masuk'||x.jenis==='keluar')cl[k][x.jenis]+=(Number(x.nominal)||0)});
+ $('reportByClass').innerHTML=Object.entries(cl).map(([k,v])=>'<div class="item"><b>'+safe(k)+'</b><span style="text-align:right">Masuk '+fmt(v.masuk)+'<br>Keluar '+fmt(v.keluar)+'<br><b>Net '+fmt(v.masuk-v.keluar)+'</b></span></div>').join('')||'<div class="empty">Tidak ada data.</div>';
+ let methods={};rows.forEach(x=>{let k=x.metode||'Tidak dicatat';methods[k]??={masuk:0,keluar:0,n:0};if(x.jenis==='masuk'||x.jenis==='keluar')methods[k][x.jenis]+=(Number(x.nominal)||0);methods[k].n++});
+ $('reportByMethod').innerHTML=Object.entries(methods).map(([k,v])=>'<div class="item"><b>'+safe(k)+'</b><span style="text-align:right">'+v.n+' transaksi<br>Masuk '+fmt(v.masuk)+'<br>Keluar '+fmt(v.keluar)+'</span></div>').join('')||'<div class="empty">Tidak ada data.</div>';
+ const trs=rows.map(d=>'<tr><td>'+safe(d.tanggal||'-')+'</td><td>'+safe(d.nama||'-')+'<br><small>'+safe(d.catatan||'')+'</small></td><td>'+safe(d.kelas||'-')+'</td><td>'+safe(d.kategori||'-')+'</td><td>'+safe(d.metode||'-')+'</td><td class="'+(d.jenis==='masuk'?'report-positive':'report-negative')+'">'+(d.jenis==='masuk'?'+':'−')+fmt(Number(d.nominal)||0)+'</td></tr>').join('');
+ $('reportTransactions').innerHTML=rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Tanggal</th><th>Nama / Catatan</th><th>Kelas</th><th>Kategori</th><th>Metode</th><th>Nominal</th></tr></thead><tbody>'+trs+'</tbody></table></div>':'<div class="empty">Tidak ada transaksi sesuai filter.</div>';
 }
 function findOwnMember(){
  if(!currentUser)return null;
